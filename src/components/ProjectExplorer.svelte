@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount, tick } from 'svelte';
   import styles from './ProjectExplorer.module.css';
 
   export type Project = {
@@ -14,6 +15,8 @@
   };
 
   let { projects, filterable = false }: { projects: Project[]; filterable?: boolean } = $props();
+  const filterId = $props.id();
+  let ready = $state(false);
   let roles = $derived([...new Set(projects.map((project) => project.role))].sort());
   let technologies = $derived([...new Set(projects.flatMap((project) => project.stack))].sort());
   let role = $state('All');
@@ -29,12 +32,18 @@
       : (visibleProjects[0]?.id ?? '')
   );
 
-  function choose(index: number, focus = false) {
+  onMount(() => {
+    ready = true;
+  });
+
+  async function choose(index: number, focus = false) {
     if (!visibleProjects.length) return;
     const next = (index + visibleProjects.length) % visibleProjects.length;
-    selectedId = visibleProjects[next].id;
+    const id = visibleProjects[next].id;
+    selectedId = id;
     if (focus) {
-      requestAnimationFrame(() => document.getElementById(`project-tab-${selectedId}`)?.focus());
+      await tick();
+      document.getElementById(`project-tab-${id}`)?.focus();
     }
   }
 
@@ -55,21 +64,21 @@
 <div class={styles.explorer}>
   <div class={styles.listPane}>
     {#if filterable}
-      <div class={styles.filters} aria-label="Filter projects">
-        <label>
-          <span>Role</span>
-          <select bind:value={role}>
+      <div class={styles.filters} role="group" aria-label="Filter projects">
+        <div>
+          <label for="{filterId}-role">Role</label>
+          <select id="{filterId}-role" bind:value={role} disabled={!ready}>
             <option>All</option>
             {#each roles as item}<option>{item}</option>{/each}
           </select>
-        </label>
-        <label>
-          <span>Stack</span>
-          <select bind:value={technology}>
+        </div>
+        <div>
+          <label for="{filterId}-stack">Stack</label>
+          <select id="{filterId}-stack" bind:value={technology} disabled={!ready}>
             <option>All</option>
             {#each technologies as item}<option>{item}</option>{/each}
           </select>
-        </label>
+        </div>
       </div>
     {/if}
     <div class={styles.columns} aria-hidden="true">
@@ -82,6 +91,7 @@
           class={styles.row}
           class:selected={activeId === project.id}
           type="button"
+          disabled={!ready}
           role="tab"
           aria-selected={activeId === project.id}
           aria-controls={`project-panel-${project.id}`}

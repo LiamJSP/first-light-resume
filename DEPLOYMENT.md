@@ -68,6 +68,8 @@ The first managed release provisions the certificate, distribution and private v
 
 ## Workstation publishing and recovery
 
+If validation fails, setup prints the failed step, any available GitHub failure annotations, and the command for the full log. On a Chromium failure, open the run’s `chromium-failure-…` artifact for the Playwright error context and any retry traces. Correct the reported issue and run `bash setup.sh` from the updated checkout to release the fix.
+
 With Node from `.nvmrc`, npm and the AWS tools installed, `AWS_PROFILE=saas-admin npm run deploy` builds and publishes to the existing site. Substitute the profile selected during setup. `npm run deploy:ci` publishes a validated local `dist/` with an existing AWS session. `npm run doctor` reports the active identity and live target. The project commands find the user-local AWS CLI installed by setup. Coordinate workstation uploads with any in-progress Actions release.
 
 For a content rollback, revert the release commit on `main` and push. Files already in the live bucket outside the new build remain available. If a release fails after upload or invalidation, inspect the failed step and public URL in the run log, then rerun the current release. If the distribution or origin was intentionally migrated, inspect it with `bash setup.sh --inspect`. To establish a new binding after confirming the migration, choose a new `GITHUB_STACK_NAME` and rerun setup. A fresh binding repeats the S3 content comparison.

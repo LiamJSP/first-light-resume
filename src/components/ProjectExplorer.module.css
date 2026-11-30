@@ -21,7 +21,7 @@
   border-block-end: 1px solid var(--face-dark);
 }
 
-.filters label {
+.filters > div {
   display: grid;
   gap: 0.22rem;
   font: 700 0.75rem/1 var(--chrome-font);

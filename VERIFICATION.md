@@ -1,5 +1,17 @@
 # Verification record
 
+## Chromium filter and keyboard repair, November 30, 2026
+
+- GitHub Actions run 46335524842 reported five passes, one flaky project-tab focus check and one failed filter check. The Stack locator matched the Role dropdown, the Stack dropdown and a project panel on all three attempts.
+- The Work and Writing indexes expose separately labeled dropdowns. Their interactive controls enable after Svelte mounts. Project arrow navigation moves focus after the selected tab updates.
+- The existing Chromium checks now select the exact Stack and Sort controls and verify which projects remain and how the writing titles are ordered. Source review covered the label associations, keyboard readiness, project tags and source ZIP. The next GitHub run will supply the browser result.
+
+## Chromium release diagnostics, November 29, 2026
+
+- The supplied ZIP matches the previous live-site bootstrap release. The reported GitHub run reached the Chromium step and stopped before publishing.
+- Setup now prints the failed step, available GitHub check annotations and the command to read the full job log. A failed Chromium run saves Playwright’s error context and any retry traces for seven days.
+- Shell syntax, jq filters and the workflow’s failure-artifact condition were inspected locally. The hosted run supplies the browser results.
+
 ## Previously launched AWS site, November 28, 2026
 
 - The input archive matched the SHA-256 of the prior 160-file one-command release. The original workstation deployment used a CloudFormation-generated S3 bucket and exposed the physical CloudFront distribution ID.

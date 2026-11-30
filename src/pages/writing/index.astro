@@ -24,9 +24,8 @@ const indexEntries = entries.map((entry) => ({
     </header>
     <div class="col-10 offset-1" style="margin-block: 2rem 6rem">
       <Window title="Writing index" icon="writing">
-        <WritingIndex client:visible entries={indexEntries} />
-        <span slot="status">{entries.length} notes</span>
-        <span slot="status" class="grow">Sorted newest first</span>
+        <WritingIndex client:load entries={indexEntries} />
+        <span slot="status" class="grow">{entries.length} notes</span>
         <span slot="status"><a href="/rss.xml">RSS</a></span>
       </Window>
     </div>

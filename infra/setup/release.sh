@@ -21,6 +21,22 @@ did_publish() {
   jq -r 'any(.jobs[]; (.name | startswith("Publish site (")) and .conclusion=="success")' <<< "$result"
 }
 
+show_run_failure() {
+  local id=$1 jobs check_id
+  printf 'Full failure log: gh run view %s --repo %s --log-failed\n' "$id" "$target" >&2
+  jobs=$(gh api "repos/$target/actions/runs/$id/jobs?per_page=100") || return 0
+  jq -r '.jobs[] | select(.conclusion=="failure") | .name as $job | .steps[]? | select(.conclusion=="failure") | "  Failed: \($job) / \(.name)"' <<< "$jobs" >&2
+  while IFS= read -r check_id; do
+    [[ "$check_id" =~ ^[0-9]+$ ]] || continue
+    # Playwright's GitHub reporter puts assertion details on the job check.
+    # Tokens with Actions read access may not also have Checks read access.
+    gh api "repos/$target/check-runs/$check_id/annotations?per_page=100" 2>/dev/null |
+      jq -r '[.[] | select(.annotation_level=="failure")] | unique_by([.path,.start_line,.message]) | .[:4][]
+        | "\(.path):\(.start_line) \(.title // "")\n\(.message // "")"
+        | gsub("[\u0000-\u0008\u000b-\u001f\u007f-\u009f]"; "") | split("\n")[:18] | join("\n") | .[:2400]' >&2 || true
+  done < <(jq -r '.jobs[] | select(.conclusion=="failure") | .check_run_url // "" | split("/") | last' <<< "$jobs")
+}
+
 watch_run() {
   local id=$1 run status last='' url="https://github.com/$target/actions/runs/$1"
   printf 'Following release %s\n' "$url"
@@ -31,7 +47,7 @@ watch_run() {
     if [[ "$status" != "$last" ]]; then printf '  %s\n' "$status"; last=$status; fi
     if [[ "$status" == completed ]]; then
       if [[ $(jq -r .conclusion <<< "$run") != success ]]; then
-        gh api "repos/$target/actions/runs/$id/jobs?per_page=100" --jq '.jobs[] | select(.conclusion=="failure") | .name as $job | .steps[]? | select(.conclusion=="failure") | "  Failed: \($job) / \(.name)"' >&2 || true
+        show_run_failure "$id" || true
         fail "Release $(jq -r .conclusion <<< "$run"). Inspect $url and rerun setup after correcting the cause."
       fi
       return 0

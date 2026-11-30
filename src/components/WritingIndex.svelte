@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import styles from './WritingIndex.module.css';
 
   type Entry = {
@@ -11,6 +12,8 @@
   };
 
   let { entries }: { entries: Entry[] } = $props();
+  const filterId = $props.id();
+  let ready = $state(false);
   let topics = $derived([...new Set(entries.map((entry) => entry.topic))].sort());
   let topic = $state('All');
   let order = $state('newest');
@@ -25,6 +28,10 @@
       })
   );
 
+  onMount(() => {
+    ready = true;
+  });
+
   const formatDate = (value: string) => new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
     month: 'short',
@@ -33,22 +40,22 @@
   }).format(new Date(value));
 </script>
 
-<div class={styles.controls} aria-label="Writing filters">
-  <label>
-    <span>Topic</span>
-    <select bind:value={topic}>
+<div class={styles.controls} role="group" aria-label="Writing filters">
+  <div>
+    <label for="{filterId}-topic">Topic</label>
+    <select id="{filterId}-topic" bind:value={topic} disabled={!ready}>
       <option>All</option>
       {#each topics as item}<option>{item}</option>{/each}
     </select>
-  </label>
-  <label>
-    <span>Sort</span>
-    <select bind:value={order}>
+  </div>
+  <div>
+    <label for="{filterId}-sort">Sort</label>
+    <select id="{filterId}-sort" bind:value={order} disabled={!ready}>
       <option value="newest">Newest first</option>
       <option value="oldest">Oldest first</option>
       <option value="title">Title A–Z</option>
     </select>
-  </label>
+  </div>
 </div>
 
 <ol class="posts" aria-live="polite">

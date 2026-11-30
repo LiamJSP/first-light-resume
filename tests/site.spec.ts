@@ -38,20 +38,34 @@ test('wcag navigation names, focus transfer, headings, and image sizing are pres
 test('project explorer supports arrow keys', async ({ page }) => {
   await page.goto('/work/');
   const tabs = page.getByRole('tablist', { name: 'Selected projects' }).getByRole('tab');
-  await tabs.first().focus();
-  await page.keyboard.press('ArrowDown');
+  const firstTab = tabs.first();
+  await expect(firstTab).toBeEnabled();
+  await firstTab.press('ArrowDown');
   await expect(tabs.nth(1)).toBeFocused();
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
 });
 
 test('indexes can filter and sort without navigation', async ({ page }) => {
   await page.goto('/work/');
-  await page.getByLabel('Stack').selectOption('WordPress');
-  await expect(page.getByText(/shown · arrow keys/)).toBeVisible();
+  const projectFilters = page.getByRole('group', { name: 'Filter projects', exact: true });
+  const projects = page.getByRole('tablist', { name: 'Selected projects' });
+  const cloversight = projects.getByRole('tab', { name: /^Cloversight/ });
+  await expect(cloversight).toBeVisible();
+  await projectFilters.getByRole('combobox', { name: 'Stack', exact: true }).selectOption('WordPress');
+  await expect(cloversight).toHaveCount(0);
+  await expect(projects.getByRole('tab', { name: /^WooCommerce catalog migration/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/work\/$/);
 
   await page.goto('/writing/');
-  await page.getByLabel('Sort').selectOption('title');
-  await expect(page.locator('.post-row').first().getByRole('link')).toBeVisible();
+  const writingFilters = page.getByRole('group', { name: 'Writing filters', exact: true });
+  const titles = page.locator('.post-row h3').getByRole('link');
+  await expect(titles.first()).toBeVisible();
+  const alphabeticalTitles = await titles.evaluateAll((links) =>
+    links.map((link) => (link.textContent ?? '').trim()).sort((a, b) => a.localeCompare(b))
+  );
+  await writingFilters.getByRole('combobox', { name: 'Sort', exact: true }).selectOption('title');
+  await expect(titles).toHaveText(alphabeticalTitles);
+  await expect(page).toHaveURL(/\/writing\/$/);
 });
 
 test('desktop windows retain their intended spans and tiled labels', async ({ page }) => {

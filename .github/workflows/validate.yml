@@ -40,7 +40,17 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --project=chromium
+      - name: Run Chromium end-to-end checks
+        id: chromium
+        run: npm run test:e2e -- --project=chromium
+      - name: Save Chromium failure traces and error context
+        if: failure() && steps.chromium.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chromium-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Save the validated site
         id: upload
         if: inputs.release

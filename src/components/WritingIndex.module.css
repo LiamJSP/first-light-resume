@@ -8,7 +8,7 @@
   border-block-end: 1px solid var(--face-dark);
 }
 
-.controls label {
+.controls > div {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -32,7 +32,7 @@
 
 @media (max-width: 520px) {
   .controls,
-  .controls label { display: grid; grid-template-columns: 1fr; }
-  .controls label { gap: 0.25rem; }
+  .controls > div { display: grid; grid-template-columns: 1fr; }
+  .controls > div { gap: 0.25rem; }
   .controls select { inline-size: 100%; }
 }

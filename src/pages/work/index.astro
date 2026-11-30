@@ -17,7 +17,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
     </header>
     <div class="col-12" style="margin-block: 2rem 6rem">
       <Window title="All projects" icon="work" status={`${projects.length} projects · use the arrow keys`}>
-        <ProjectExplorer client:visible projects={explorerProjects} filterable />
+        <ProjectExplorer client:load projects={explorerProjects} filterable />
       </Window>
     </div>
   </main>
