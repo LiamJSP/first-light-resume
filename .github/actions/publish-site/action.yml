@@ -1,0 +1,49 @@
+name: Publish First Light
+description: Publish the validated artifact and compare the live site with its contents.
+inputs:
+  role-arn:
+    description: GitHub OIDC role for this deployment
+    required: true
+  bootstrap-stack:
+    description: Identity stack that owns the release settings
+    required: true
+  artifact-id:
+    description: Validated site artifact from this workflow run
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Confirm this is the current production commit
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DEPLOY_ROLE: ${{ inputs.role-arn }}
+        BINDING_STACK: ${{ inputs.bootstrap-stack }}
+      shell: bash
+      run: |
+        if [[ -z "$DEPLOY_ROLE" || -z "$BINDING_STACK" ]]; then
+          echo "::error::Run bash setup.sh in the résumé project folder to configure the release role and its target."
+          exit 1
+        fi
+        main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+        if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+          echo "::error::main has moved. Deploy its current run, or revert the change on main to roll back."
+          exit 1
+        fi
+    - name: Download the site from this run
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        artifact-ids: ${{ inputs.artifact-id }}
+        merge-multiple: true
+        path: dist
+    - name: Connect to AWS
+      uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+      with:
+        aws-region: us-east-1
+        role-to-assume: ${{ inputs.role-arn }}
+        role-duration-seconds: 7200
+        role-session-name: first-light-${{ github.run_id }}-${{ github.run_attempt }}
+    - name: Publish the checked files to the configured site
+      env:
+        GITHUB_STACK_NAME: ${{ inputs.bootstrap-stack }}
+      shell: bash
+      run: bash infra/scripts/deploy.sh --artifact

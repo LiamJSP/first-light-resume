@@ -1,0 +1,72 @@
+.toolbox {
+  color: var(--ink);
+  background: var(--face);
+}
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  align-items: end;
+  padding: 0.55rem 0.55rem 0;
+  border-block-end: 1px solid var(--face-dark);
+}
+
+.tabs button {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 2.4rem;
+  padding: 0.45rem 0.72rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--face-dark);
+  border-block-end: 0;
+  border-radius: 0.35rem 0.35rem 0 0;
+  font: 700 0.78rem/1 var(--chrome-font);
+  white-space: nowrap;
+}
+
+.tabs button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(#f6f4ec, #c8c2b3);
+  border-radius: inherit;
+  content: '';
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity var(--ui-duration) var(--ui-easing);
+}
+
+.tabs button:is(:hover, :focus-visible)::before { opacity: 0.45; }
+.tabs button[aria-selected='true']::before { opacity: 0; }
+
+.tabs button + button { margin-inline-start: -1px; }
+
+.tabs button[aria-selected='true'] {
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 0.24rem 0 var(--marigold);
+  translate: 0 1px;
+}
+
+.panel {
+  padding: 1rem;
+  background: var(--paper);
+}
+
+.panel dl { margin: 0; }
+
+.panel div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.8fr) 1.4fr;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  border-block-end: 1px dotted var(--face-low);
+}
+
+.panel dt { font-weight: 700; }
+.panel dd { margin: 0; }
+
+@media (max-width: 520px) {
+  .panel div { grid-template-columns: 1fr; gap: 0.15rem; }
+}

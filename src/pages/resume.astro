@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
+import { experience, site, toolbox } from '../data/site';
+
+const projects = (await getCollection('projects', ({ data }) => data.featured))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Full-Stack Web Developer Résumé" description="Liam Sherman Parris’s experience in CMS development, enterprise integrations and web operations, with selected client projects and a downloadable résumé." ground="morning" section="resume">
+  <main id="main" class="page-grid resume-page" tabindex="-1">
+    <header class="page-intro">
+      <p class="eyebrow">Résumé</p>
+      <h1>{site.name}</h1>
+      <p><strong>{site.role}</strong> · {site.focus}</p>
+      <p>{site.location} · {site.availability}</p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <div class="button-row no-print">
+        <a class="button button--primary" href={site.resumeUrl} target="_blank" rel="noopener noreferrer" download="resume.pdf"><img src="/assets/ui/icons-24/download.svg" alt="" width="20" height="20" />Download résumé (PDF)</a>
+        <button class="button" type="button" data-print><img src="/assets/ui/icons-24/print.svg" alt="" width="20" height="20" />Print this page</button>
+      </div>
+    </header>
+
+    <div class="col-8">
+      <Window title="Experience" icon="resume">
+        <ol class="timeline">
+          {experience.map((item) => (
+            <li>
+              <h3>{item.title}, {item.company}</h3>
+              <p class="meta">{item.years}</p>
+              <p>{item.body}</p>
+              {item.highlights.length > 0 && <ul class="highlights">
+                {item.highlights.map((highlight) => <li>{highlight}</li>)}
+              </ul>}
+            </li>
+          ))}
+        </ol>
+      </Window>
+    </div>
+
+    <div class="col-4">
+      <Window title="Skills" icon="wrench">
+        <dl class="skill-list">
+          {Object.entries(toolbox).map(([group, entries]) => (
+            <div><dt>{group}</dt><dd>{entries.map(([name]) => name).join(' · ')}</dd></div>
+          ))}
+        </dl>
+      </Window>
+    </div>
+
+    <div class="col-7">
+      <Window title="Selected projects" icon="work">
+        <ul class="project-list">
+          {projects.map((entry) => (
+            <li><a class="text-link" href={`/work/${entry.id}/`}>{entry.data.title}</a><p>{entry.data.summary}</p></li>
+          ))}
+        </ul>
+      </Window>
+    </div>
+
+    <div class="col-5">
+      <Window title="Education" icon="resume">
+        <h3>Sheridan College</h3>
+        <p>Studied Software Development and Network Engineering, 2015–2018. Left the program before graduation for a work opportunity.</p>
+      </Window>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .resume-page { padding-block-end: 4rem; }
+  .skill-list, .project-list { margin: 0; }
+  .skill-list div + div, .project-list li + li { margin-block-start: 1rem; }
+  .skill-list dt { font-weight: 700; }
+  .skill-list dd, .project-list p { margin: 0.25rem 0 0; }
+  .project-list { padding: 0; list-style: none; }
+  .highlights { padding-inline-start: 1.2rem; }
+  .highlights li + li { margin-block-start: 0.35rem; }
+
+  @media print {
+    .resume-page { padding: 0; }
+    .resume-page h1 { max-inline-size: none; }
+    .resume-page :global([data-window]) { background: white; break-inside: auto; }
+    .resume-page :global([data-window-bar]) {
+      display: block;
+      min-block-size: 0;
+      margin-block: 1em 0.4em;
+      padding: 0;
+      color: black;
+      background: white;
+      border: 0;
+      box-shadow: none;
+    }
+    .resume-page :global([data-window-bar]::before),
+    .resume-page :global([data-window-bar] img) { display: none; }
+    .resume-page :global([data-window-bar] h2) { font-size: 1.2rem; }
+    .resume-page :global([data-window-wrap]) { overflow: visible; }
+    .resume-page :global([data-window-wrap] > div) { background: white; }
+    .timeline > li, .project-list li, .skill-list div { break-inside: avoid; }
+  }
+</style>

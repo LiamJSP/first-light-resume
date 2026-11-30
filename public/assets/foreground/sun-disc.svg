@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><style>.sway,.sway2,.gust{transform-box:view-box;animation:sway var(--d,9s) cubic-bezier(.45,.05,.55,.95) var(--dl,0s) infinite alternate}
+.sway2{animation-name:sway2}
+.gust{animation-name:gust;animation-timing-function:cubic-bezier(.37,0,.63,1)}
+.drift{animation:drift var(--d,19s) ease-in-out var(--dl,0s) infinite alternate}
+.breathe{animation:breathe 13s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(calc(var(--a,2deg)*-.55))}to{transform:rotate(var(--a,2deg))}}
+@keyframes sway2{0%{transform:rotate(calc(var(--a,2deg)*.9))}55%{transform:rotate(calc(var(--a,2deg)*-.35))}100%{transform:rotate(calc(var(--a,2deg)*-.8))}}
+@keyframes gust{0%{transform:skewX(-.25deg)}38%{transform:skewX(calc(var(--a,1deg)*.5))}62%{transform:skewX(calc(var(--a,1deg)*.35))}100%{transform:skewX(var(--a,1deg))}}
+@keyframes drift{from{transform:translateX(calc(var(--x,8px)*-1));opacity:.75}to{transform:translateX(var(--x,8px));opacity:1}}
+@keyframes breathe{from{opacity:.82}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sway,.sway2,.gust,.drift,.breathe{animation:none}}</style><defs><radialGradient id="g"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".34" stop-color="#FFD75E"/><stop offset=".36" stop-color="#FFD75E" stop-opacity=".55"/><stop offset=".6" stop-color="#F2693A" stop-opacity=".3"/><stop offset="1" stop-color="#E4412B" stop-opacity="0"/></radialGradient></defs><circle cx="150" cy="150" r="150" fill="url(#g)" class="breathe"/><circle cx="150" cy="150" r="52" fill="#FFF1B8"/></svg>

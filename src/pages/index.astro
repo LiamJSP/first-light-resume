@@ -1,0 +1,150 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
+import ProjectExplorer from '../components/ProjectExplorer.svelte';
+import Toolbox from '../components/Toolbox.svelte';
+import Still from '../components/Still.astro';
+import ProfileBadges from '../components/ProfileBadges.astro';
+import { capabilities, experience, site, toolbox } from '../data/site';
+
+const projects = (await getCollection('projects'))
+  .filter((entry) => entry.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+const writing = (await getCollection('writing'))
+  .filter((entry) => entry.data.featured)
+  .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf())
+  .slice(0, 4);
+const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data }));
+---
+
+<BaseLayout>
+  <main id="main" tabindex="-1">
+    <section id="home" class="desk desk--hero" data-task="home" aria-label="Introduction">
+      <p class="dateline" data-dateline>First light, wherever you are</p>
+      <Window title="Welcome" titleTag="span" icon="home" class="col-7" active status="Projects · experience · notes">
+        <h1 class="name">{site.name}</h1>
+        <p class="role">{site.role}</p>
+        <p class="lede">{site.lede}</p>
+        <dl class="facts">
+          <div><dt>Based</dt><dd>{site.location}</dd></div>
+          <div><dt>Primary stack</dt><dd>{site.primaryStack}</dd></div>
+          <div><dt>Work arrangement</dt><dd>{site.availability}</dd></div>
+          <div><dt>Specialties</dt><dd>{site.focus}</dd></div>
+        </dl>
+        <div class="button-row">
+          <a class="button button--primary" href={site.resumeUrl} target="_blank" rel="noopener noreferrer" download="resume.pdf"><img src="/assets/ui/icons-24/resume.svg" alt="" width="20" height="20" />Download résumé (PDF)</a>
+          <a class="button" href="/work/"><img src="/assets/ui/icons-24/work.svg" alt="" width="20" height="20" />Work</a>
+          <a class="button" href={`mailto:${site.email}`}><img src="/assets/ui/icons-24/contact.svg" alt="" width="20" height="20" />Contact</a>
+        </div>
+        <ProfileBadges />
+        <span slot="status" class="grow">Updated {site.updated}</span>
+        <span slot="status"><a href="/resume/">Read résumé online</a></span>
+      </Window>
+
+      <Window title="lagoon.svg" icon="sun" as="figure" class="col-5 drop-1" contentClass="picture-body" status="SVG · the moss moves if you wait">
+        <img src="/assets/background/vignette-lagoon.svg" data-motion-src="/assets/background/vignette-lagoon.svg" data-static-src="/assets/background/vignette-lagoon-static.svg" alt="A flat-colour lagoon at dawn, framed by palms and hanging moss." width="480" height="360" fetchpriority="high" />
+      </Window>
+    </section>
+
+    <section class="desk" data-task="home" aria-label="Capabilities">
+      <Window title="What I do" icon="wrench" class="col-10 offset-1" status="Websites, software, and project work">
+        <img slot="decoration" class="flora-edge flora-edge--top" src="/assets/foreground/grass-tuft-short.svg" data-motion-src="/assets/foreground/grass-tuft-short.svg" data-static-src="/assets/foreground/grass-tuft-short-static.svg" alt="" width="260" height="130" loading="lazy" />
+        <ul class="shelf">
+          {capabilities.map((item) => (
+            <li>
+              <img src={`/assets/ui/icons-48/${item.icon}.svg`} alt="" width="48" height="48" loading="lazy" />
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </li>
+          ))}
+        </ul>
+      </Window>
+    </section>
+
+    <section class="desk" data-task="home" aria-label="Why hire me?">
+      <Window title="Why hire me?" icon="about" class="col-10 offset-1">
+        <div class="prose">
+          <p>When a dealership launched its new website, returning visitors kept seeing the retired one. I worked with its IT team to reproduce the problem on an affected browser and traced it to a stale service worker. I wrote a removal script for the developers. Within days, the dealership confirmed that every machine it knew was affected had recovered.</p>
+          <p><a href="/work/dealership-launch-recovery/">Read the launch recovery case study</a></p>
+        </div>
+      </Window>
+    </section>
+
+    <section id="work" class="desk" data-task="work" aria-label="Selected work">
+      <Window title="Selected work" icon="work" class="col-12">
+        <ProjectExplorer client:visible projects={explorerProjects} />
+        <span slot="status" class="grow">{projects.length} featured projects</span>
+        <span slot="status"><a href="/work/">Browse all work</a></span>
+      </Window>
+    </section>
+
+    <Still />
+
+    <section id="resume" class="desk" data-task="resume" aria-label="Experience and toolbox">
+      <Window title="Experience" icon="resume" class="col-7" status="Development and consulting experience">
+        <ol class="timeline">
+          {experience.map((item) => (
+            <li>
+              <h3>{item.title}, {item.company}</h3>
+              <p class="meta">{item.years}</p>
+              <p>{item.body}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="button-row">
+          <a class="button button--primary" href={site.resumeUrl} target="_blank" rel="noopener noreferrer" download="resume.pdf"><img src="/assets/ui/icons-24/resume.svg" alt="" width="20" height="20" />Download résumé (PDF)</a>
+          <a class="button" href="/resume/">Read résumé online</a>
+          <button class="button" type="button" data-print><img src="/assets/ui/icons-24/print.svg" alt="" width="20" height="20" />Print</button>
+        </div>
+      </Window>
+
+      <Window title="Toolbox" icon="wrench" class="col-5 drop-1" status="Tools and skills I use">
+        <Toolbox client:visible groups={toolbox} />
+      </Window>
+    </section>
+
+    <section id="writing" class="desk" data-task="writing" aria-label="Project notes">
+      <Window title="Project notes" icon="writing" class="col-9 offset-1">
+        <ol class="posts">
+          {writing.map((entry) => (
+            <li class="post-row">
+              <h3><a href={`/writing/${entry.id}/`}>{entry.data.title}</a></h3>
+              <p>{entry.data.description}</p>
+              <time datetime={entry.data.publishDate.toISOString()}>{entry.data.publishDate.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' })} · {entry.data.readTime}</time>
+            </li>
+          ))}
+        </ol>
+        <span slot="status">{writing.length} notes</span>
+        <span slot="status" class="grow"><a href="/writing/">Browse all notes</a></span>
+        <span slot="status"><a href="/rss.xml">RSS</a></span>
+      </Window>
+    </section>
+
+    <section id="contact" class="desk" data-task="contact" aria-label="Contact">
+      <Window title="Get in touch" icon="contact" class="col-6 center-6" status="Email is the best way to reach me">
+        <img slot="decoration" class="flora-edge flora-edge--reeds" src="/assets/foreground/reeds.svg" data-motion-src="/assets/foreground/reeds.svg" data-static-src="/assets/foreground/reeds-static.svg" alt="" width="200" height="240" loading="lazy" />
+        <div class="contact-card">
+          <p>Have a fully remote role or a client project in mind? Send me a note about the team and the work.</p>
+          <div class="contact-address">
+            <code data-email>{site.email}</code>
+            <button class="button" type="button" data-copy-email={site.email}>Copy</button>
+          </div>
+          <div class="button-row">
+            <a class="button button--primary" href={`mailto:${site.email}`}>Open in mail</a>
+          </div>
+        </div>
+      </Window>
+    </section>
+  </main>
+  <script>
+    const line = document.querySelector('[data-dateline]');
+    if (line) {
+      const now = new Date();
+      const hour = now.getHours();
+      const part = hour < 5 ? 'before first light' : hour < 8 ? 'first light' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
+      line.textContent = `${new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)}, ${part}`;
+    }
+
+  </script>
+</BaseLayout>

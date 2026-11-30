@@ -1,0 +1,222 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub Actions publishing access and CloudFormation execution role for First Light.
+
+Parameters:
+  GitHubSubject:
+    Type: CommaDelimitedList
+    Description: Exact GitHub subjects accepted for the selected release context.
+  ReleaseContext:
+    Type: String
+    Default: environment
+    AllowedValues: [environment, branch]
+  GitHubRepositoryId:
+    Type: String
+    AllowedPattern: '[0-9]+'
+  GitHubOwnerId:
+    Type: String
+    AllowedPattern: '[0-9]+'
+  SiteStackName:
+    Type: String
+    Default: first-light-site
+  SiteBucketName:
+    Type: String
+    AllowedPattern: '[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]'
+  PrimaryHostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+  SecondaryHostedZoneId:
+    Type: AWS::Route53::HostedZone::Id
+  GitHubOidcProviderArn:
+    Type: String
+    Default: ''
+    Description: Existing token.actions.githubusercontent.com provider ARN, or blank to create it.
+
+Conditions:
+  UseProductionEnvironment: !Equals [!Ref ReleaseContext, environment]
+  CreateOidcProvider: !Equals [!Ref GitHubOidcProviderArn, '']
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidcProvider
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  SiteExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudformation.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: SiteInfrastructure
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ConfigureOrigin
+                Effect: Allow
+                Action:
+                  - s3:CreateBucket
+                  - s3:DeleteBucket
+                  - s3:DeleteBucketPolicy
+                  - s3:GetBucket*
+                  - s3:Get*Configuration
+                  - s3:ListBucket
+                  - s3:ListTagsForResource
+                  - s3:TagResource
+                  - s3:UntagResource
+                  - s3:PutBucketOwnershipControls
+                  - s3:PutBucketPolicy
+                  - s3:PutBucketPublicAccessBlock
+                  - s3:PutBucketTagging
+                  - s3:PutBucketVersioning
+                  - s3:PutEncryptionConfiguration
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SiteBucketName}'
+              - Sid: ManageSiteDns
+                Effect: Allow
+                Action: [route53:ChangeResourceRecordSets, route53:GetHostedZone, route53:ListResourceRecordSets]
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:route53:::hostedzone/${PrimaryHostedZoneId}'
+                  - !Sub 'arn:${AWS::Partition}:route53:::hostedzone/${SecondaryHostedZoneId}'
+              - Effect: Allow
+                Action: route53:GetChange
+                Resource: !Sub 'arn:${AWS::Partition}:route53:::change/*'
+              - Effect: Allow
+                Action: [route53:ListHostedZones, route53:ListHostedZonesByName, acm:ListCertificates, acm:RequestCertificate]
+                Resource: '*'
+              - Effect: Allow
+                Action: [acm:AddTagsToCertificate, acm:RemoveTagsFromCertificate, acm:ListTagsForCertificate, acm:DescribeCertificate, acm:DeleteCertificate]
+                Resource: !Sub 'arn:${AWS::Partition}:acm:${AWS::Region}:${AWS::AccountId}:certificate/*'
+              - Sid: CreateEdgeResources
+                Effect: Allow
+                Action:
+                  - cloudfront:CreateCachePolicy
+                  - cloudfront:CreateDistribution
+                  - cloudfront:CreateFunction
+                  - cloudfront:CreateOriginAccessControl
+                  - cloudfront:CreateResponseHeadersPolicy
+                  - cloudfront:ListCachePolicies
+                  - cloudfront:ListDistributions
+                  - cloudfront:ListFunctions
+                  - cloudfront:ListOriginAccessControls
+                  - cloudfront:ListResponseHeadersPolicies
+                Resource: '*'
+              - Sid: MaintainEdgeResources
+                Effect: Allow
+                Action:
+                  - cloudfront:GetCachePolicy*
+                  - cloudfront:GetDistribution*
+                  - cloudfront:GetFunction
+                  - cloudfront:DescribeFunction
+                  - cloudfront:GetOriginAccessControl*
+                  - cloudfront:GetResponseHeadersPolicy*
+                  - cloudfront:ListTagsForResource
+                  - cloudfront:PublishFunction
+                  - cloudfront:TagResource
+                  - cloudfront:UntagResource
+                  - cloudfront:UpdateCachePolicy
+                  - cloudfront:UpdateDistribution
+                  - cloudfront:UpdateFunction
+                  - cloudfront:UpdateOriginAccessControl
+                  - cloudfront:UpdateResponseHeadersPolicy
+                  - cloudfront:DeleteCachePolicy
+                  - cloudfront:DeleteDistribution
+                  - cloudfront:DeleteFunction
+                  - cloudfront:DeleteOriginAccessControl
+                  - cloudfront:DeleteResponseHeadersPolicy
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/*'
+                  - !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:function/${SiteStackName}-request-router'
+                  - !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:cache-policy/*'
+                  - !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:origin-access-control/*'
+                  - !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:response-headers-policy/*'
+
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${SiteStackName}-github-deploy'
+      MaxSessionDuration: 7200
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If [CreateOidcProvider, !Ref GitHubOidcProvider, !Ref GitHubOidcProviderArn]
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+                token.actions.githubusercontent.com:repository_id: !Ref GitHubRepositoryId
+                token.actions.githubusercontent.com:repository_owner_id: !Ref GitHubOwnerId
+                token.actions.githubusercontent.com:ref: refs/heads/main
+                token.actions.githubusercontent.com:environment: !If [UseProductionEnvironment, production, !Ref 'AWS::NoValue']
+      Policies:
+        - PolicyName: DeployFirstLightSite
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadBootstrapSettings
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Ref AWS::StackId
+              - Sid: ApplySiteStack
+                Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:CreateStack
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeEvents
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStacks
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:GetTemplate
+                  - cloudformation:UpdateStack
+                Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${SiteStackName}/*'
+              - Effect: Allow
+                Action: [cloudformation:GetTemplateSummary, cloudformation:ValidateTemplate]
+                Resource: '*'
+              - Sid: PassSiteExecutionRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt SiteExecutionRole.Arn
+                Condition:
+                  StringEquals: {iam:PassedToService: cloudformation.amazonaws.com}
+              - Sid: ListSiteFiles
+                Effect: Allow
+                Action: [s3:GetBucketLocation, s3:ListBucket]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SiteBucketName}'
+              - Sid: UploadSiteFiles
+                Effect: Allow
+                Action: [s3:PutObject, s3:AbortMultipartUpload]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SiteBucketName}/*'
+              - Sid: RetireSitePages
+                Effect: Allow
+                Action: s3:DeleteObject
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:::${SiteBucketName}/index.html'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${SiteBucketName}/*/index.html'
+              - Sid: RefreshSiteDistribution
+                Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/*'
+                Condition:
+                  StringEquals: {aws:ResourceTag/Project: first-light}
+
+Outputs:
+  DeploymentMode:
+    Value: managed
+  RoleArn:
+    Value: !GetAtt GitHubDeployRole.Arn
+  ExecutionRoleArn:
+    Value: !GetAtt SiteExecutionRole.Arn
+  SiteStackName:
+    Value: !Ref SiteStackName
+  SiteBucketName:
+    Value: !Ref SiteBucketName

@@ -1,0 +1,183 @@
+.explorer {
+  display: grid;
+  grid-template-columns: minmax(20rem, 0.95fr) minmax(0, 1.35fr);
+  min-block-size: 29rem;
+  border: 1px solid var(--face-low);
+  box-shadow: inset 1px 1px 0 var(--face-dark);
+}
+
+.listPane {
+  min-inline-size: 0;
+  background: var(--face);
+  border-inline-end: 1px solid var(--face-dark);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  background: color-mix(in srgb, var(--face) 85%, var(--first-light));
+  border-block-end: 1px solid var(--face-dark);
+}
+
+.filters label {
+  display: grid;
+  gap: 0.22rem;
+  font: 700 0.75rem/1 var(--chrome-font);
+}
+
+.filters select {
+  min-inline-size: 0;
+  min-block-size: 2.35rem;
+  padding-inline: 0.45rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--face-dark);
+  box-shadow: inset 1px 1px 0 var(--face-low), inset -1px -1px 0 white;
+  font: 400 0.84rem/1 var(--chrome-font);
+}
+
+.empty {
+  margin: 0;
+  padding: 1rem 0.75rem;
+}
+
+.columns,
+.row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1.2fr) minmax(7rem, 1fr) 5.5rem;
+  align-items: center;
+}
+
+.columns {
+  min-block-size: 2rem;
+  padding-inline: 0.65rem;
+  background: linear-gradient(#f9f8f2, #c5c0b2);
+  border-block-end: 1px solid var(--face-dark);
+  color: var(--ink);
+  font: 700 0.78rem/1 var(--chrome-font);
+}
+
+.columns span + span {
+  border-inline-start: 1px solid var(--face-low);
+  padding-inline-start: 0.5rem;
+}
+
+.row {
+  inline-size: 100%;
+  min-block-size: 2.9rem;
+  padding: 0.4rem 0.65rem;
+  text-align: start;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-block-end: 1px dotted color-mix(in srgb, var(--face-low) 70%, transparent);
+  font: 400 0.84rem/1.25 var(--chrome-font);
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--first-light) 30%, var(--paper));
+}
+
+.row.selected,
+.row[aria-selected='true'] {
+  color: white;
+  background: var(--lagoon);
+  box-shadow: inset 0 -0.22rem 0 var(--marigold);
+}
+
+.row strong {
+  font-size: 0.92rem;
+}
+
+.hint {
+  margin: 0.75rem;
+  font: 400 1rem/1.1 var(--bitmap-font);
+}
+
+.detailPane {
+  min-inline-size: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  background:
+    linear-gradient(200deg, rgb(255 215 94 / 32%), transparent 50%),
+    var(--paper);
+}
+
+.detailPane > [role='tabpanel'] {
+  animation: develop 500ms ease both;
+}
+
+.detailPane h3 {
+  margin: 0;
+  font: 420 clamp(2rem, 4vw, 2.75rem)/1.05 var(--serif-font);
+}
+
+.summary {
+  margin-block: 0.3rem 1.3rem;
+  font-family: var(--serif-font);
+  font-size: 1.15rem;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+  margin-block: 1.4rem;
+}
+
+.results div {
+  padding: 0.7rem;
+  background: color-mix(in srgb, var(--first-light) 20%, white);
+  border: 1px solid var(--face-low);
+}
+
+.results dt {
+  font: 700 0.76rem/1.2 var(--chrome-font);
+}
+
+.results dd {
+  margin: 0.25rem 0 0;
+  font: 400 1.18rem/1.1 var(--bitmap-font);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 0.18rem 0.48rem;
+  background: color-mix(in srgb, var(--first-light) 28%, var(--paper));
+  background-image: url('/assets/patterns/dither-light.svg');
+  background-size: 4px 4px;
+  background-repeat: repeat;
+  border: 1px solid var(--face-low);
+  font: 400 1rem/1 var(--bitmap-font);
+}
+
+@keyframes develop {
+  from { opacity: 0.35; filter: saturate(0.35); }
+}
+
+@media (max-width: 760px) {
+  .explorer { grid-template-columns: 1fr; }
+  .listPane { border-inline-end: 0; border-block-end: 1px solid var(--face-dark); }
+  .detailPane { min-block-size: 27rem; }
+}
+
+@media (max-width: 430px) {
+  .columns,
+  .row { grid-template-columns: minmax(8rem, 1fr) 5.5rem; }
+  .columns span:nth-child(2),
+  .row span:nth-child(2) { display: none; }
+  .results { grid-template-columns: 1fr; }
+  .filters { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detailPane > [role='tabpanel'] { animation: none; }
+}

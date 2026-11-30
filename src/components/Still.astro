@@ -1,0 +1,35 @@
+---
+interface Props {
+  heading?: string;
+  body?: string;
+  quiet?: boolean;
+}
+
+const {
+  heading = 'A few things I’m working on.',
+  body = 'My recent work includes tools for sysadmins and WordPress teams, a new business website, and a homebrew media player for the PSP.',
+  quiet = false
+} = Astro.props;
+---
+
+<section id="still" class:list={['still', quiet && 'still--quiet']} data-still data-task="home" aria-labelledby="still-heading">
+  <div class="still__frame">
+    <img
+      class="still__scene"
+      src={quiet ? '/assets/background/cloud-bands.svg' : '/assets/background/scene-sunrise.svg'}
+      data-motion-src={quiet ? undefined : '/assets/background/scene-sunrise.svg'}
+      data-static-src={quiet ? undefined : '/assets/background/scene-sunrise-static.svg'}
+      alt=""
+      width="1600"
+      height={quiet ? '300' : '900'}
+      loading="lazy"
+      decoding="async"
+    />
+    <div class="still__veil" aria-hidden="true"></div>
+    <div class="still__copy">
+      <h2 id="still-heading">{heading}</h2>
+      <p>{body}</p>
+    </div>
+  </div>
+  <img class="still__bough" src="/assets/foreground/oak-bough-moss.svg" data-motion-src="/assets/foreground/oak-bough-moss.svg" data-static-src="/assets/foreground/oak-bough-moss-static.svg" alt="" width="700" height="480" loading="lazy" decoding="async" />
+</section>

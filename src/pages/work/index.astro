@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Window from '../../components/Window.astro';
+import ProjectExplorer from '../../components/ProjectExplorer.svelte';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data }));
+---
+
+<BaseLayout title="Software Projects & Case Studies" description="Software projects and case studies by full-stack developer Liam Sherman Parris, including the problem, role, stack, and results." ground="sunrise" section="work">
+  <main id="main" class="page-grid" tabindex="-1">
+    <header class="page-intro">
+      <p class="eyebrow">Business and hobby projects</p>
+      <h1>Work</h1>
+      <p>Client migrations, enterprise integrations and monitoring software, alongside my PSP homebrew and volunteer work.</p>
+    </header>
+    <div class="col-12" style="margin-block: 2rem 6rem">
+      <Window title="All projects" icon="work" status={`${projects.length} projects · use the arrow keys`}>
+        <ProjectExplorer client:visible projects={explorerProjects} filterable />
+      </Window>
+    </div>
+  </main>
+</BaseLayout>

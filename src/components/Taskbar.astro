@@ -1,0 +1,50 @@
+---
+import styles from './Taskbar.module.css';
+import { site } from '../data/site';
+
+interface Props {
+  homePage: boolean;
+  section: 'home' | 'work' | 'resume' | 'writing';
+}
+
+const { homePage, section } = Astro.props;
+const items = [
+  { href: '/', id: 'home', label: 'Home', icon: 'home' },
+  { href: '/work/', id: 'work', label: 'Work', icon: 'work' },
+  { href: site.resumeUrl, id: 'resume', label: 'Résumé', icon: 'resume' },
+  { href: '/writing/', id: 'writing', label: 'Writing', icon: 'writing' },
+  { href: `mailto:${site.email}`, id: 'contact', label: 'Contact', icon: 'contact' }
+];
+---
+
+<div class={styles.grass} aria-hidden="true">
+  <img src="/assets/foreground/grass-border.svg" data-motion-src="/assets/foreground/grass-border.svg" data-static-src="/assets/foreground/grass-border-static.svg" alt="" width="960" height="120" loading="lazy" decoding="async" />
+</div>
+<div class={styles.taskbar}>
+  <div class={styles.progress} aria-hidden="true"><span data-scroll-progress></span></div>
+  <button class={styles.go} type="button" aria-label="Open Go to menu" data-open-command>
+    <img src="/assets/ui/icons-24/mark.svg" alt="" width="24" height="24" />
+    <span>Go to</span>
+  </button>
+  <nav class={styles.tasks} aria-label="Primary">
+    {items.map((item) => <a
+      href={item.id === 'resume' || item.id === 'contact' ? item.href : homePage ? `#${item.id}` : item.href}
+      target={item.id === 'resume' ? '_blank' : undefined}
+      rel={item.id === 'resume' ? 'noopener noreferrer' : undefined}
+      download={item.id === 'resume' ? 'resume.pdf' : undefined}
+      data-task-link={item.id === 'contact' ? undefined : item.id}
+      aria-label={item.label}
+      aria-current={section === item.id ? (homePage ? 'location' : 'page') : undefined}
+    >
+      <img src={`/assets/ui/icons-24/${item.icon}.svg`} alt="" width="22" height="22" />
+      <span>{item.label}</span>
+    </a>)}
+  </nav>
+  <div class={styles.tray}>
+    <button type="button" data-motion-toggle aria-pressed="false" title="Pause motion">
+      <img src="/assets/ui/icons-24/pause.svg" alt="" width="20" height="20" />
+      <span class="visually-hidden" data-motion-label>Pause motion</span>
+    </button>
+    <time data-local-time></time>
+  </div>
+</div>

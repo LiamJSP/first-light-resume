@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
+import Still from '../components/Still.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="About" description={`About ${site.name}, a full-stack web developer and owner of Red Clover Software Services on Nova Scotia’s South Shore.`} ground="sunrise" section="home">
+  <main id="main" class="page-grid" tabindex="-1">
+    <header class="page-intro">
+      <p class="eyebrow">A little about me</p>
+      <h1>About</h1>
+      <p>My work, and a few things I enjoy outside it.</p>
+    </header>
+    <div class="col-7" style="margin-block: 2rem 6rem">
+      <Window title="About Liam" icon="about" status={site.location}>
+        <div class="prose">
+          <p>I run <a href={site.social.business}>Red Clover Software Services</a> from Nova Scotia’s South Shore. Before Red Clover, I built backend services at Thrillworks and small-business websites as a freelancer. I opened the studio in December 2020.</p>
+          <h2>How I work</h2>
+          <p>I like to sit down with the people who will look after a site once it’s live. For one catalog migration, that meant choosing WooCommerce’s standard product editor so staff could maintain thousands of entries. At OpenWater, it meant adapting a dashboard so client administrators could clear their own cache and export reports.</p>
+          <p>I handle estimates and budgets, coordinate contract designers and stay involved through hosting and production support. I work fully remotely.</p>
+          <h2>Outside work</h2>
+          <p>I’m interested in just about anything involving technology, whether it’s hardware or software. Recently, that has included modernizing a homebrew media player for the Sony PSP and re-releasing it as <a href="/work/pmplayer-ultraviolet/">PMPlayer Ultraviolet</a>.</p>
+          <p>I also <a href="/work/wikipedia-editor/">edit Wikipedia</a> when I have time. I enjoy world history, gardening, cats, and audiobooks. I also like retro gaming, especially the Game Boy Advance and Game Boy Color, and games from around the early 2000s such as The Elder Scrolls IV: Oblivion and Age of Empires II.</p>
+        </div>
+        <span slot="status" class="grow"><a href={site.social.business} target="_blank" rel="noopener noreferrer">Red Clover Software</a></span>
+      </Window>
+    </div>
+    <div class="col-5 drop-1" style="margin-block: 2rem 6rem">
+      <Window title="lagoon.svg" icon="sun" as="figure" contentClass="picture-body" status="SVG · dawn on still water">
+        <img src="/assets/background/vignette-lagoon.svg" data-motion-src="/assets/background/vignette-lagoon.svg" data-static-src="/assets/background/vignette-lagoon-static.svg" alt="A flat-colour lagoon at dawn, framed by palms and hanging moss." width="480" height="360" />
+      </Window>
+    </div>
+  </main>
+  <Still heading="Outside work" body="Gardening, retro games, audiobooks, and whatever piece of hardware has caught my interest lately." />
+</BaseLayout>

@@ -1,0 +1,38 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: -1rem -1rem 1rem;
+  padding: 0.7rem 1rem;
+  background: color-mix(in srgb, var(--face) 86%, var(--first-light));
+  border-block-end: 1px solid var(--face-dark);
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: 700 0.78rem/1 var(--chrome-font);
+}
+
+.controls select {
+  min-block-size: 2.35rem;
+  padding-inline: 0.5rem 2rem;
+  color: var(--ink);
+  background-color: var(--paper);
+  border: 1px solid var(--face-dark);
+  box-shadow: inset 1px 1px 0 var(--face-low), inset -1px -1px 0 white;
+  font: 400 0.86rem/1 var(--chrome-font);
+}
+
+.count {
+  margin: 0.85rem 0 0;
+  font: 400 1rem/1 var(--bitmap-font);
+}
+
+@media (max-width: 520px) {
+  .controls,
+  .controls label { display: grid; grid-template-columns: 1fr; }
+  .controls label { gap: 0.25rem; }
+  .controls select { inline-size: 100%; }
+}

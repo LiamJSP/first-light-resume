@@ -1,0 +1,134 @@
+<script lang="ts">
+  import styles from './ProjectExplorer.module.css';
+
+  export type Project = {
+    id: string;
+    title: string;
+    summary: string;
+    role: string;
+    years: string;
+    problem: string;
+    stack: string[];
+    results: { label: string; value: string }[];
+    links: { label: string; url: string }[];
+  };
+
+  let { projects, filterable = false }: { projects: Project[]; filterable?: boolean } = $props();
+  let roles = $derived([...new Set(projects.map((project) => project.role))].sort());
+  let technologies = $derived([...new Set(projects.flatMap((project) => project.stack))].sort());
+  let role = $state('All');
+  let technology = $state('All');
+  let selectedId = $state('');
+  let visibleProjects = $derived(projects.filter((project) =>
+    (role === 'All' || project.role === role)
+    && (technology === 'All' || project.stack.includes(technology))
+  ));
+  let activeId = $derived(
+    visibleProjects.some((project) => project.id === selectedId)
+      ? selectedId
+      : (visibleProjects[0]?.id ?? '')
+  );
+
+  function choose(index: number, focus = false) {
+    if (!visibleProjects.length) return;
+    const next = (index + visibleProjects.length) % visibleProjects.length;
+    selectedId = visibleProjects[next].id;
+    if (focus) {
+      requestAnimationFrame(() => document.getElementById(`project-tab-${selectedId}`)?.focus());
+    }
+  }
+
+  function onKeydown(event: KeyboardEvent, index: number) {
+    const next: Record<string, number> = {
+      ArrowDown: index + 1,
+      ArrowUp: index - 1,
+      Home: 0,
+      End: visibleProjects.length - 1
+    };
+    if (event.key in next) {
+      event.preventDefault();
+      choose(next[event.key], true);
+    }
+  }
+</script>
+
+<div class={styles.explorer}>
+  <div class={styles.listPane}>
+    {#if filterable}
+      <div class={styles.filters} aria-label="Filter projects">
+        <label>
+          <span>Role</span>
+          <select bind:value={role}>
+            <option>All</option>
+            {#each roles as item}<option>{item}</option>{/each}
+          </select>
+        </label>
+        <label>
+          <span>Stack</span>
+          <select bind:value={technology}>
+            <option>All</option>
+            {#each technologies as item}<option>{item}</option>{/each}
+          </select>
+        </label>
+      </div>
+    {/if}
+    <div class={styles.columns} aria-hidden="true">
+      <span>Name</span><span>Role</span><span>Years</span>
+    </div>
+    <div role="tablist" aria-label="Selected projects" aria-orientation="vertical" aria-describedby="project-list-hint">
+      {#each visibleProjects as project, index}
+        <button
+          id={`project-tab-${project.id}`}
+          class={styles.row}
+          class:selected={activeId === project.id}
+          type="button"
+          role="tab"
+          aria-selected={activeId === project.id}
+          aria-controls={`project-panel-${project.id}`}
+          tabindex={activeId === project.id ? 0 : -1}
+          onclick={() => choose(index)}
+          onkeydown={(event) => onKeydown(event, index)}
+        >
+          <strong>{project.title}</strong>
+          <span>{project.role}</span>
+          <span>{project.years}</span>
+        </button>
+      {:else}
+        <p class={styles.empty}>No projects match both filters.</p>
+      {/each}
+    </div>
+    <p id="project-list-hint" class={styles.hint}>{visibleProjects.length} shown · arrow keys move between projects.</p>
+  </div>
+
+  <div class={styles.detailPane} aria-live="polite">
+    {#each visibleProjects as project}
+      <div
+        id={`project-panel-${project.id}`}
+        role="tabpanel"
+        aria-labelledby={`project-tab-${project.id}`}
+        hidden={activeId !== project.id}
+        tabindex="0"
+      >
+        <h3>{project.title}</h3>
+        <p class={styles.summary}>{project.summary}</p>
+        <p>{project.problem}</p>
+        <dl class={styles.results}>
+          {#each project.results as result}
+            <div><dt>{result.label}</dt><dd>{result.value}</dd></div>
+          {/each}
+        </dl>
+        <ul class={styles.tags} aria-label="Technology">
+          {#each project.stack as item}<li>{item}</li>{/each}
+        </ul>
+        <div class="button-row">
+          <a class="text-link" href={`/work/${project.id}/`}>Read more</a>
+          {#each project.links as link}
+            <a class="button" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<img src="/assets/ui/icons-24/external.svg" alt="" width="20" height="20" /></a>
+          {/each}
+        </div>
+      </div>
+    {:else}
+      <p>Choose a broader role or stack filter.</p>
+    {/each}
+  </div>
+</div>

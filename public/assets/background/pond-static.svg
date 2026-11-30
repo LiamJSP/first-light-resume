@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="230" viewBox="0 0 1200 230" role="img" aria-label="A quiet pond at dusk">
+  
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1B1D36"/><stop offset=".62" stop-color="#6A4A68"/><stop offset="1" stop-color="#E4412B"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#AD573B"/><stop offset=".2" stop-color="#0F6B70"/><stop offset="1" stop-color="#07201F"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#FFD75E" stop-opacity=".78"/><stop offset=".45" stop-color="#F6A21E" stop-opacity=".32"/><stop offset="1" stop-color="#F6A21E" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shine"><stop stop-color="#FFD75E" stop-opacity="0"/><stop offset=".45" stop-color="#FFD75E" stop-opacity=".85"/><stop offset="1" stop-color="#FFD75E" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="230" fill="#07201F"/>
+  <rect width="1200" height="92" fill="url(#sky)"/>
+  <ellipse cx="610" cy="70" rx="320" ry="95" fill="url(#glow)"/>
+  <circle cx="610" cy="64" r="16" fill="#FFD75E" opacity=".9"/>
+  <path d="M0 77Q80 50 170 72T355 66Q457 38 543 72Q617 56 690 68Q794 37 890 70Q1011 49 1101 74L1200 63V103H0Z" fill="#123B33"/>
+  <path d="M0 87Q120 66 250 85Q350 60 465 86Q575 74 690 87Q780 62 888 83Q1030 57 1200 84V112H0Z" fill="#07201F"/>
+  <rect y="91" width="1200" height="139" fill="url(#water)"/>
+  <path d="M0 93Q270 91 600 94T1200 92" fill="none" stroke="#F6A21E" stroke-opacity=".7" stroke-width="2"/>
+  <path d="M0 100Q180 97 360 101M840 101Q1010 97 1200 100" fill="none" stroke="#7FA7A0" stroke-opacity=".6" stroke-width="2"/>
+  <g fill="url(#shine)" class="glint"><rect x="455" y="100" width="310" height="2" rx="1"/><rect x="503" y="110" width="200" height="3" rx="1.5"/><rect x="546" y="123" width="130" height="2" rx="1"/></g>
+  <g fill="none" stroke="#7FA7A0" stroke-linecap="round" class="ripple">
+    <path d="M27 118h125m27 0h88m-212 19h83m59 0h167m-175 18h110m-271 3h65" stroke-opacity=".66" stroke-width="2"/>
+    <path d="M766 128h175m36 0h155m-263 17h81m58 0h142m-296 29h125m51 0h99" stroke-opacity=".75" stroke-width="2"/>
+  </g>
+  <g fill="none" stroke="#F6A21E" stroke-linecap="round" class="ripple ripple--slow">
+    <path d="M35 130h54m135-8h88m-250 53h146m73 16h84M837 117h101m104 25h102m-213 26h168m-377 22h123" stroke-opacity=".62" stroke-width="2"/>
+  </g>
+  <g fill="none" stroke="#C9D8CF" stroke-linecap="round" class="ripple ripple--late">
+    <path d="M111 147h84m-107 36h113m51-19h75m-303 42h136m779-50h89m22 25h93m-189 25h124" stroke-opacity=".48" stroke-width="1.5"/>
+  </g>
+  <path d="M0 217Q67 201 143 224L251 230H0ZM1200 217Q1133 197 1047 225L959 230h241Z" fill="#07201F"/>
+  <g fill="#2E6A43"><ellipse cx="160" cy="183" rx="31" ry="5" transform="rotate(-8 160 183)"/><ellipse cx="1007" cy="178" rx="34" ry="5" transform="rotate(8 1007 178)"/><ellipse cx="1100" cy="193" rx="22" ry="4"/></g>
+  <g fill="#C99A2E"><path d="M158 182l14-9-3 10Z"/><path d="M1007 178l-15-8 4 10Z"/></g>
+  <g class="reed" fill="none" stroke="#2E6A43" stroke-width="3" stroke-linecap="round">
+    <path d="M18 230Q21 167 5 104M37 230Q38 181 65 116M55 230Q60 171 82 136M83 230Q69 191 75 158M112 230Q110 197 135 162"/>
+    <path d="M20 199l-19-22m20 36 20-18m-3 2 23-18m-6 29-17-16m44 1 22-21" stroke-width="2"/>
+  </g>
+  <g class="reed reed--late" fill="none" stroke="#2E6A43" stroke-width="3" stroke-linecap="round">
+    <path d="M1185 230Q1170 168 1191 111M1167 230Q1169 186 1139 119M1141 230Q1134 173 1112 140M1113 230Q1121 195 1095 159M1085 230Q1086 201 1068 173"/>
+    <path d="M1180 191l-20-18m11 34 23-21m-34 13-20-22m-12 30 20-21m-44 9-19-22" stroke-width="2"/>
+  </g>
+  <g fill="#C99A2E"><ellipse cx="5" cy="105" rx="4" ry="13" transform="rotate(-12 5 105)"/><ellipse cx="65" cy="116" rx="4" ry="12" transform="rotate(15 65 116)"/><ellipse cx="1191" cy="111" rx="4" ry="13" transform="rotate(12 1191 111)"/><ellipse cx="1139" cy="119" rx="4" ry="12" transform="rotate(-15 1139 119)"/></g>
+</svg>

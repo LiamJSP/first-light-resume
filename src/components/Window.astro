@@ -1,0 +1,65 @@
+---
+import Icon from './Icon.astro';
+import styles from '../styles/window.module.css';
+
+interface Props {
+  title: string;
+  icon?: string;
+  as?: 'article' | 'section' | 'figure' | 'aside';
+  status?: string;
+  class?: string;
+  id?: string;
+  rollable?: boolean;
+  active?: boolean;
+  contentClass?: string;
+  titleTag?: 'h2' | 'span';
+}
+
+const {
+  title,
+  icon = 'mark',
+  as: Tag = 'article',
+  status,
+  class: className,
+  id,
+  rollable = true,
+  active = false,
+  contentClass,
+  titleTag: TitleTag = 'h2'
+} = Astro.props;
+---
+
+<Tag
+  id={id}
+  class:list={[styles.window, className]}
+  data-window
+  data-active={active ? 'true' : undefined}
+>
+  <slot name="decoration" />
+  <header class={styles.bar} data-window-bar>
+    <Icon name={icon} size={20} class={styles.icon} />
+    <TitleTag class={styles.title}>{title}</TitleTag>
+    {rollable && (
+      <button
+        class={styles.roll}
+        type="button"
+        data-rollup
+        aria-expanded="true"
+        aria-label={`Roll up ${title}`}
+      >
+        <span aria-hidden="true"></span>
+      </button>
+    )}
+  </header>
+  <div class={styles.wrap} data-window-wrap>
+    <div class:list={[styles.body, contentClass]}>
+      <slot />
+    </div>
+    {(status || Astro.slots.has('status')) && (
+      <footer class={styles.status}>
+        {status && <span>{status}</span>}
+        <slot name="status" />
+      </footer>
+    )}
+  </div>
+</Tag>

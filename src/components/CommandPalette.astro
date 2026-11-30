@@ -1,0 +1,54 @@
+---
+import styles from './CommandPalette.module.css';
+
+interface Item { label: string; kind: string; href: string; icon: string; download?: string }
+interface Props { items: Item[] }
+
+const { items } = Astro.props;
+---
+
+<dialog class={styles.dialog} aria-labelledby="command-title" data-command-dialog>
+  <div class={styles.window}>
+    <header>
+      <img src="/assets/ui/icons-24/run.svg" alt="" width="20" height="20" />
+      <h2 id="command-title">Go to</h2>
+      <button type="button" aria-label="Close" data-command-close>×</button>
+    </header>
+    <div class={styles.body}>
+      <label for="command-input">Type a page, project, note, or action</label>
+      <div class={styles.inputRow}>
+        <span aria-hidden="true">›</span>
+        <input
+          id="command-input"
+          data-command-input
+          role="combobox"
+          aria-controls="command-results"
+          aria-expanded="true"
+          aria-activedescendant="command-option-0"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <ul id="command-results" class={styles.results} role="listbox" aria-label="Results">
+        {items.map((item, index) => <li role="presentation">
+          <button
+            id={`command-option-${index}`}
+            type="button"
+            role="option"
+            tabindex="-1"
+            aria-selected={index === 0 ? 'true' : 'false'}
+            data-command-option
+            data-href={item.href}
+            data-download={item.download}
+            data-search={`${item.label} ${item.kind}`.toLowerCase()}
+          >
+            <img src={`/assets/ui/icons-24/${item.icon}.svg`} alt="" width="22" height="22" />
+            <span>{item.label}</span><small>{item.kind}</small>
+          </button>
+        </li>)}
+        <li class={styles.none} role="presentation" data-command-empty hidden>Nothing here by that name. Try “work” or “writing”.</li>
+      </ul>
+    </div>
+    <footer><span>↑ ↓ move</span><span>Enter open</span><span>Esc close</span></footer>
+  </div>
+</dialog>

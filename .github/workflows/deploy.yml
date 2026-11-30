@@ -1,0 +1,61 @@
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: first-light-production-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/validate.yml
+    with:
+      release: true
+
+  deploy:
+    name: Publish site (production environment)
+    needs: build
+    if: github.ref == 'refs/heads/main' && (vars.FIRST_LIGHT_RELEASE_CONTEXT == '' || vars.FIRST_LIGHT_RELEASE_CONTEXT == 'environment')
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    environment:
+      name: production
+      url: https://liamshermanparris.ca
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/publish-site
+        with:
+          artifact-id: ${{ needs.build.outputs.artifact }}
+          role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          bootstrap-stack: ${{ vars.AWS_BOOTSTRAP_STACK }}
+
+  deploy-main:
+    name: Publish site (main branch)
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.FIRST_LIGHT_RELEASE_CONTEXT == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/publish-site
+        with:
+          artifact-id: ${{ needs.build.outputs.artifact }}
+          role-arn: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          bootstrap-stack: ${{ vars.AWS_BOOTSTRAP_STACK }}

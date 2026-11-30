@@ -1,0 +1,55 @@
+name: Validate site
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+    outputs:
+      artifact:
+        value: ${{ jobs.validate.outputs.artifact }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Check deployment scripts and CloudFormation templates
+        run: |
+          for script in setup.sh infra/setup/*.sh infra/scripts/*.sh; do bash -n "$script"; done
+          pipx run --spec cfn-lint==1.60.1 cfn-lint --regions us-east-1 --non-zero-exit-code error -t infra/cloudformation/*.yaml
+      - run: npm ci
+      - run: npm run preflight
+        env:
+          REQUIRE_FINAL_CONTENT: ${{ inputs.release && '1' || '0' }}
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --project=chromium
+      - name: Save the validated site
+        id: upload
+        if: inputs.release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: first-light-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            dist/
+            !dist/.prerender/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

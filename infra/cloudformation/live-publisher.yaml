@@ -1,0 +1,95 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: GitHub OIDC publishing access for the existing First Light origin and distribution.
+
+Parameters:
+  GitHubSubject:
+    Type: CommaDelimitedList
+  ReleaseContext:
+    Type: String
+    AllowedValues: [environment, branch]
+  GitHubRepositoryId:
+    Type: String
+    AllowedPattern: '[0-9]+'
+  GitHubOwnerId:
+    Type: String
+    AllowedPattern: '[0-9]+'
+  GitHubOidcProviderArn:
+    Type: String
+    Default: ''
+  SiteBucketName:
+    Type: String
+    AllowedPattern: '[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]'
+  DistributionId:
+    Type: String
+    AllowedPattern: '[A-Z0-9]+'
+  OriginPath:
+    Type: String
+    Default: ''
+    AllowedPattern: '(/[A-Za-z0-9._-]+)*'
+
+Conditions:
+  UseProductionEnvironment: !Equals [!Ref ReleaseContext, environment]
+  CreateOidcProvider: !Equals [!Ref GitHubOidcProviderArn, '']
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidcProvider
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      MaxSessionDuration: 7200
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If [CreateOidcProvider, !Ref GitHubOidcProvider, !Ref GitHubOidcProviderArn]
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+                token.actions.githubusercontent.com:repository_id: !Ref GitHubRepositoryId
+                token.actions.githubusercontent.com:repository_owner_id: !Ref GitHubOwnerId
+                token.actions.githubusercontent.com:ref: refs/heads/main
+                token.actions.githubusercontent.com:environment: !If [UseProductionEnvironment, production, !Ref 'AWS::NoValue']
+      Policies:
+        - PolicyName: PublishExistingSite
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ReadTarget
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Ref AWS::StackId
+              - Sid: InspectOriginBucket
+                Effect: Allow
+                Action: [s3:ListBucket, s3:GetBucketLocation]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SiteBucketName}'
+              - Sid: PublishFiles
+                Effect: Allow
+                Action: [s3:PutObject, s3:AbortMultipartUpload]
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SiteBucketName}${OriginPath}/*'
+                Condition:
+                  StringEquals: {'s3:ResourceAccount': !Ref 'AWS::AccountId'}
+              - Sid: VerifyAndRefreshDistribution
+                Effect: Allow
+                Action: [cloudfront:GetDistribution, cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}'
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt GitHubDeployRole.Arn
+  DeploymentMode:
+    Value: existing
+  SiteBucketName:
+    Value: !Ref SiteBucketName
+  DistributionId:
+    Value: !Ref DistributionId

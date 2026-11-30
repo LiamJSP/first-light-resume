@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Window from '../../components/Window.astro';
+import Still from '../../components/Still.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={project.data.title} description={project.data.problem} ground="morning" section="work" article>
+  <main id="main" class="page-grid" tabindex="-1">
+    <header class="page-intro">
+      <p class="eyebrow">Project · {project.data.years}</p>
+      <h1>{project.data.title}</h1>
+      <p>{project.data.summary}</p>
+    </header>
+    <div class="col-12" style="margin-block: 2rem 3rem">
+      <Window title={`${project.data.title} — summary`} icon="layout" status={`${project.data.role} · ${project.data.years}`}>
+        <dl class="summary-grid">
+          <div><dt>Problem</dt><dd>{project.data.problem}</dd></div>
+          <div><dt>Role</dt><dd>{project.data.role}</dd></div>
+          <div><dt>Years</dt><dd>{project.data.years}</dd></div>
+          <div><dt>Stack</dt><dd>{project.data.stack.join(' · ')}</dd></div>
+        </dl>
+        <dl class="result-grid">
+          {project.data.results.map((result) => <div><dt>{result.label}</dt><dd>{result.value}</dd></div>)}
+        </dl>
+        {project.data.links.length > 0 && <div class="button-row">
+          {project.data.links.map((link) => <a class="button" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<img src="/assets/ui/icons-24/external.svg" alt="" width="20" height="20" /></a>)}
+        </div>}
+      </Window>
+    </div>
+  </main>
+  <section class="desk" data-task="work">
+    <Window title={`${project.data.title}.md`} icon="writing" class="col-10 offset-1">
+      <div class="prose"><Content /></div>
+      <span slot="status" class="grow">Project notes</span>
+      <span slot="status"><a href="/work/">Back to work</a></span>
+    </Window>
+  </section>
+  <Still quiet heading="More about my work" body="I build websites and software through Red Clover Software, and work on homebrew projects in my spare time." />
+</BaseLayout>
