@@ -1,27 +1,21 @@
 ---
-title: Wikipedia Editor
-summary: Wikipedia has been an immense asset in my learning journey, a great hub to branch out from. In recent years I've taken an interest in contributing to it when I have bursts of free time to do so! They have high standards over there so it's always both a volunteering and self-improvement opportunity!
+title: Editing Wikipedia
+summary: I edit Wikipedia in my spare time. My public contribution history shows the pages I’ve worked on and the changes I’ve made.
 role: Volunteer editor
 years: Ongoing
 stack: [Wikipedia]
 featured: false
 order: 8
 links:
-  - label: View Wikipedia profile
-    url: https://en.wikipedia.org/wiki/User:LiamJSP
-problem: Contributing to a resource that has been an immense asset in my learning journey.
-results:
-  - label: Contribution
-    value: Editing in my free time
-  - label: Standards
-    value: Learning as I contribute
-  - label: Purpose
-    value: Volunteering and self-improvement
+  - label: View my edit history
+    url: https://en.wikipedia.org/wiki/Special:Contributions/LiamJSP
+problem: Readers need to be able to check where an article’s information comes from.
+results: []
 draftContent: false
 ---
 
-## Wikipedia Editor
+## Why I contribute
 
-Wikipedia has been an immense asset in my learning journey, a great hub to branch out from. In recent years I've taken an interest in contributing to it when I have bursts of free time to do so! They have high standards over there so it's always both a volunteering and self-improvement opportunity!
+Wikipedia is often where I start learning about an unfamiliar subject. Following an article’s references has led me to sources I might otherwise have missed. Editing gives me a chance to contribute to a resource I use and to practise meeting its editorial standards.
 
-[View my Wikipedia editor profile](https://en.wikipedia.org/wiki/User:LiamJSP).
+[My Wikipedia editor profile](https://en.wikipedia.org/wiki/User:LiamJSP).

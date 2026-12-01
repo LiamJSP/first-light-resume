@@ -10,7 +10,7 @@ interface Props {
 const { homePage, section } = Astro.props;
 const items = [
   { href: '/', id: 'home', label: 'Home', icon: 'home' },
-  { href: '/work/', id: 'work', label: 'Work', icon: 'work' },
+  { href: '/#work', id: 'work', label: 'Work', icon: 'work' },
   { href: site.resumeUrl, id: 'resume', label: 'Résumé', icon: 'resume' },
   { href: '/writing/', id: 'writing', label: 'Writing', icon: 'writing' },
   { href: `mailto:${site.email}`, id: 'contact', label: 'Contact', icon: 'contact' }
@@ -34,7 +34,7 @@ const items = [
       download={item.id === 'resume' ? 'resume.pdf' : undefined}
       data-task-link={item.id === 'contact' ? undefined : item.id}
       aria-label={item.label}
-      aria-current={section === item.id ? (homePage ? 'location' : 'page') : undefined}
+      aria-current={section === item.id ? (homePage || item.id === 'work' ? 'location' : 'page') : undefined}
     >
       <img src={`/assets/ui/icons-24/${item.icon}.svg`} alt="" width="22" height="22" />
       <span>{item.label}</span>

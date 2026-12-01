@@ -2,7 +2,6 @@
 title: PMPlayer Ultraviolet
 summary: A modernization of PMPlayer Advanced, a homebrew media player for the Sony PSP.
 role: Homebrew developer
-years: Recent work
 stack: [Sony PSP, Homebrew]
 featured: false
 order: 7

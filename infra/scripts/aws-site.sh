@@ -6,18 +6,23 @@ if [[ "$AWS_REGION" != us-east-1 ]]; then
 fi
 export AWS_PAGER=''
 if [[ "${GITHUB_ACTIONS:-false}" != true ]]; then
-  site_aws_bin="${XDG_DATA_HOME:-$HOME/.local/share}/first-light/bin"
-  if [[ -x "$site_aws_bin/aws" && ":$PATH:" != *":$site_aws_bin:"* ]]; then export PATH="$site_aws_bin:$PATH"; fi
+  source "$ROOT/infra/scripts/aws-cli.sh"
+  use_workstation_aws_cli
 fi
 if [[ "${GITHUB_ACTIONS:-false}" == true ]]; then
   unset AWS_PROFILE AWS_DEFAULT_PROFILE
-elif [[ ! -v AWS_PROFILE && -z "${AWS_ACCESS_KEY_ID:-}${AWS_WEB_IDENTITY_TOKEN_FILE:-}" ]]; then
+elif [[ -z "${AWS_PROFILE+x}" && -z "${AWS_ACCESS_KEY_ID:-}${AWS_WEB_IDENTITY_TOKEN_FILE:-}" ]]; then
   if [[ -n "${AWS_DEFAULT_PROFILE:-}" ]]; then
     AWS_PROFILE=$AWS_DEFAULT_PROFILE
-  elif command -v aws >/dev/null && aws configure list-profiles | grep -Fxq first-light; then
-    AWS_PROFILE=first-light
-  else
-    AWS_PROFILE=saas-admin
+  elif command -v aws >/dev/null; then
+    site_profiles=$(aws configure list-profiles)
+    if grep -Fxq first-light <<< "$site_profiles"; then
+      AWS_PROFILE=first-light
+    elif [[ -n "$site_profiles" && "$site_profiles" != *$'\n'* ]]; then
+      AWS_PROFILE=$site_profiles
+    elif ! grep -Fxq default <<< "$site_profiles" && grep -Fxq saas-admin <<< "$site_profiles"; then
+      AWS_PROFILE=saas-admin
+    fi
   fi
 fi
 
@@ -54,5 +59,5 @@ stack_output() {
 }
 
 new_bucket_name() {
-  printf '%s-%s-%s\n' "${1,,}" "$2" "$AWS_REGION"
+  printf '%s-%s-%s\n' "$1" "$2" "$AWS_REGION" | LC_ALL=C tr '[:upper:]' '[:lower:]'
 }

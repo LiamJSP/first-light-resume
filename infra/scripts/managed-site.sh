@@ -1,6 +1,6 @@
 # Used only for an installation explicitly provisioned with --new-site.
 deploy_stack() {
-  aws_site cloudformation deploy --stack-name "$stack" --template-file infra/cloudformation/site.yaml --role-arn "$execution_role" --no-fail-on-empty-changeset --parameter-overrides "${parameters[@]}" "PublishDns=$1"
+  aws_site cloudformation deploy --stack-name "$stack" --template-file infra/cloudformation/site.yaml --role-arn "$execution_role" --no-fail-on-empty-changeset "${parameters[@]}" "PublishDns=$1"
 }
 
 prepare_managed_origin() {
@@ -11,7 +11,7 @@ prepare_managed_origin() {
 
   aws_site cloudformation validate-template --template-body file://infra/cloudformation/site.yaml >/dev/null
   state=$(read_stack "$stack")
-  parameters=()
+  parameters=(--parameter-overrides)
   if [[ "$state" == null ]]; then
     publish_dns=false
     parameters+=("SiteBucketName=$expected_bucket")

@@ -9,7 +9,7 @@ const projects = defineCollection({
     summary: z.string(),
     role: z.string(),
     roleFocus: z.string().optional(),
-    years: z.string(),
+    years: z.string().optional(),
     stack: z.array(z.string()),
     featured: z.boolean().default(false),
     order: z.number().int(),

@@ -10,7 +10,6 @@ import ProfileBadges from '../components/ProfileBadges.astro';
 import { capabilities, experience, site, toolbox } from '../data/site';
 
 const projects = (await getCollection('projects'))
-  .filter((entry) => entry.data.featured)
   .sort((a, b) => a.data.order - b.data.order);
 const writing = (await getCollection('writing'))
   .filter((entry) => entry.data.featured)
@@ -35,7 +34,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
         </dl>
         <div class="button-row">
           <a class="button button--primary" href={site.resumeUrl} target="_blank" rel="noopener noreferrer" download="resume.pdf"><img src="/assets/ui/icons-24/resume.svg" alt="" width="20" height="20" />Download résumé (PDF)</a>
-          <a class="button" href="/work/"><img src="/assets/ui/icons-24/work.svg" alt="" width="20" height="20" />Work</a>
+          <a class="button" href="#work"><img src="/assets/ui/icons-24/work.svg" alt="" width="20" height="20" />Work</a>
           <a class="button" href={`mailto:${site.email}`}><img src="/assets/ui/icons-24/contact.svg" alt="" width="20" height="20" />Contact</a>
         </div>
         <ProfileBadges />
@@ -70,11 +69,9 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
       </Window>
     </section>
 
-    <section id="work" class="desk" data-task="work" aria-label="Selected work">
-      <Window title="Selected work" icon="work" class="col-12">
+    <section id="work" class="desk" data-task="work" aria-label="Work browser" tabindex="-1">
+      <Window title="Work browser" icon="work" class="col-12" status={`${projects.length} projects`}>
         <ProjectExplorer client:visible projects={explorerProjects} />
-        <span slot="status" class="grow">{projects.length} featured projects</span>
-        <span slot="status"><a href="/work/">Browse all work</a></span>
       </Window>
     </section>
 

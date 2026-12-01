@@ -4,9 +4,11 @@ test('home exposes recruiter essentials and keyboard navigation', async ({ page 
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Liam Sherman Parris' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Résumé/ }).first()).toBeVisible();
+  const profiles = page.getByRole('navigation', { name: 'Public profiles' });
+  await expect(profiles.getByRole('link', { name: /Wikipedia Editor/ })).toHaveAttribute('href', 'https://en.wikipedia.org/wiki/User:LiamJSP');
   await page.keyboard.press('Control+K');
   await expect(page.getByRole('heading', { name: 'Go to' })).toBeVisible();
-  await page.getByRole('combobox').fill('writing');
+  await page.getByRole('dialog').getByRole('combobox').fill('writing');
   await expect(page.getByRole('option', { name: /Writing Page/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Pause motion' }).click();
@@ -35,9 +37,10 @@ test('wcag navigation names, focus transfer, headings, and image sizing are pres
   expect(unsizedImages).toBe(0);
 });
 
-test('project explorer supports arrow keys', async ({ page }) => {
+test('the former work index leads to the keyboard-accessible home browser', async ({ page }) => {
   await page.goto('/work/');
-  const tabs = page.getByRole('tablist', { name: 'Selected projects' }).getByRole('tab');
+  await expect(page).toHaveURL(/\/#work$/);
+  const tabs = page.getByRole('tablist', { name: 'Projects', exact: true }).getByRole('tab');
   const firstTab = tabs.first();
   await expect(firstTab).toBeEnabled();
   await firstTab.press('ArrowDown');
@@ -45,16 +48,17 @@ test('project explorer supports arrow keys', async ({ page }) => {
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
 });
 
-test('indexes can filter and sort without navigation', async ({ page }) => {
-  await page.goto('/work/');
+test('the home work browser and writing index can filter without navigation', async ({ page }) => {
+  await page.goto('/#work');
   const projectFilters = page.getByRole('group', { name: 'Filter projects', exact: true });
-  const projects = page.getByRole('tablist', { name: 'Selected projects' });
+  const projects = page.getByRole('tablist', { name: 'Projects', exact: true });
+  await expect(projects.getByRole('tab', { name: /^PMPlayer Ultraviolet/ })).toBeVisible();
   const cloversight = projects.getByRole('tab', { name: /^Cloversight/ });
   await expect(cloversight).toBeVisible();
   await projectFilters.getByRole('combobox', { name: 'Stack', exact: true }).selectOption('WordPress');
   await expect(cloversight).toHaveCount(0);
   await expect(projects.getByRole('tab', { name: /^WooCommerce catalog migration/ })).toBeVisible();
-  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page).toHaveURL(/\/#work$/);
 
   await page.goto('/writing/');
   const writingFilters = page.getByRole('group', { name: 'Writing filters', exact: true });
@@ -85,6 +89,25 @@ test('desktop windows retain their intended spans and tiled labels', async ({ pa
   await expect(workTask).toHaveAttribute('href', '#work');
   await workTask.click();
   await expect(page).toHaveURL(/#work$/);
+});
+
+test('the writing sidebar aligns with the article on desktop and stacks above it on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 1105, height: 900 });
+  await page.goto('/writing/cloversight/');
+  const contents = page.getByRole('complementary', { name: 'Table of contents' });
+  const article = page.getByRole('article', { name: 'Monitoring pages across regions' });
+  const bounds = () => Promise.all([contents, article].map((element) =>
+    element.evaluate((node) => node.getBoundingClientRect().toJSON())
+  ));
+
+  const [wideContents, wideArticle] = await bounds();
+  expect(Math.abs(wideContents.top - wideArticle.top)).toBeLessThanOrEqual(1);
+  expect(wideContents.right).toBeLessThan(wideArticle.left);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [narrowContents, narrowArticle] = await bounds();
+  expect(narrowContents.bottom).toBeLessThan(narrowArticle.top);
+  expect(Math.abs(narrowContents.left - narrowArticle.left)).toBeLessThanOrEqual(1);
 });
 
 test('phone and portrait tablet layouts stay wide, stacked, and overflow-free', async ({ page }) => {

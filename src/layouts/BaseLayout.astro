@@ -49,7 +49,7 @@ const stars = Array.from({ length: 58 }, (_, index) => {
 const [projects, writing] = await Promise.all([getCollection('projects'), getCollection('writing')]);
 const commandItems = [
   { label: 'Home', kind: 'Page', href: '/', icon: 'home' },
-  { label: 'Work', kind: 'Page', href: '/work/', icon: 'work' },
+  { label: 'Work', kind: 'Section', href: '/#work', icon: 'work' },
   { label: 'Download résumé (PDF)', kind: 'Action', href: site.resumeUrl, icon: 'resume', download: 'resume.pdf' },
   { label: 'Résumé details', kind: 'Page', href: '/resume/', icon: 'resume' },
   { label: 'Writing', kind: 'Page', href: '/writing/', icon: 'writing' },
@@ -74,7 +74,7 @@ const structured = {
       url: `${site.canonicalUrl}/about/`,
       jobTitle: site.role,
       email: `mailto:${site.email}`,
-      sameAs: [site.social.github, site.social.stackoverflow, site.social.linkedin]
+      sameAs: [site.social.github, site.social.stackoverflow, site.social.linkedin, site.social.wikipedia]
     },
     {
       '@type': 'WebSite',

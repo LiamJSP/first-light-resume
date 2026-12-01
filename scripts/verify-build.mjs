@@ -17,13 +17,14 @@ await Promise.all(required.map((file) => stat(file)));
 async function filesUnder(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const nested = await Promise.all(entries.map((entry) => {
-    const target = path.join(directory, entry.name);
+    // These names also become URL paths. Node accepts forward slashes on Windows.
+    const target = path.posix.join(directory, entry.name);
     return entry.isDirectory() ? filesUnder(target) : [target];
   }));
   return nested.flat();
 }
 
-const files = (await filesUnder('dist')).filter((file) => !file.startsWith(`dist${path.sep}.prerender${path.sep}`));
+const files = (await filesUnder('dist')).filter((file) => !file.startsWith('dist/.prerender/'));
 const details = await Promise.all(files.map(async (file) => ({ file, size: (await stat(file)).size })));
 const total = details.reduce((sum, item) => sum + item.size, 0);
 const scripts = details.filter((item) => item.file.endsWith('.js')).reduce((sum, item) => sum + item.size, 0);
@@ -35,6 +36,15 @@ const htmlFiles = details.filter((item) => item.file.endsWith('.html')).map((ite
 const expectedSitemapUrls = [];
 for (const file of htmlFiles) {
   const html = await readFile(file, 'utf8');
+  // The old work index is a portable redirect on static hosts, including adopted S3 origins.
+  if (file === 'dist/work/index.html') {
+    if (!html.includes('<meta http-equiv="refresh" content="0;url=/#work"')
+      || !html.includes('<meta name="robots" content="noindex"')
+      || !html.includes('href="/#work"')) {
+      throw new Error('The old /work/ address must lead to the work browser at /#work.');
+    }
+    continue;
+  }
   if (/<link\b[^>]*rel=["']stylesheet["']/.test(html.split('</head>', 1)[0])) {
     throw new Error(`${file} adds a render-blocking stylesheet request.`);
   }

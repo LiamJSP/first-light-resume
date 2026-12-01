@@ -21,6 +21,7 @@ export const site = {
     github: 'https://github.com/LiamJSP',
     stackoverflow: 'https://stackoverflow.com/users/13638368/liam-sherman-parris?tab=profile',
     linkedin: 'https://www.linkedin.com/in/liam-sherman-parris/',
+    wikipedia: 'https://en.wikipedia.org/wiki/User:LiamJSP',
     business: 'https://www.redcloversoftware.ca/'
   }
 } as const;

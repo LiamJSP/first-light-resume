@@ -5,7 +5,7 @@ zone_nameservers() {
 }
 
 resolve_public_zone() {
-  local domain=$1 preferred=$2 hint=$3 account=$4
+  local domain=$1 preferred=$2 account=$3
   local dns names available id selected='' zone expected created lookup_failed=false
   if ! dns=$(dig +short +time=4 +tries=2 NS "$domain."); then
     dns=''
@@ -27,7 +27,6 @@ resolve_public_zone() {
         zone=$(aws_site route53 get-hosted-zone --id "$id" --output json)
         if [[ "$(zone_nameservers "$zone")" == "$names" ]]; then selected=$id; break; fi
       done <<< "$available"
-      if [[ -z "$selected" ]] && grep -Fxq "$hint" <<< "$available"; then selected=$hint; fi
       if [[ -z "$selected" ]]; then
         printf 'Multiple public zones for %s: %s. Set the corresponding PRIMARY_HOSTED_ZONE_ID or SECONDARY_HOSTED_ZONE_ID and rerun.\n' "$domain" "$available" >&2
         return 1

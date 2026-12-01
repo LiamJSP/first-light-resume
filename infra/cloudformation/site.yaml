@@ -10,10 +10,8 @@ Parameters:
     Default: liamshermanparris.com
   PrimaryHostedZoneId:
     Type: AWS::Route53::HostedZone::Id
-    Default: Z00547713V1Q08560PP6M
   SecondaryHostedZoneId:
     Type: AWS::Route53::HostedZone::Id
-    Default: Z02417622JRJF2EWPP15F
   SiteBucketName:
     Type: String
     Default: ''

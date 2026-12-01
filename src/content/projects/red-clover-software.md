@@ -2,7 +2,7 @@
 title: Red Clover studio website
 summary: I guided the studio website’s move from Gatsby to Astro, Svelte and Payload CMS and set the visual direction for its client portfolio.
 role: Studio owner and design lead
-years: Recent work
+years: '2026'
 stack: [Astro, Svelte, Payload CMS]
 featured: false
 order: 5

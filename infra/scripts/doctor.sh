@@ -20,10 +20,15 @@ if [[ "${FIRST_LIGHT_SETUP_MODE:-existing}" == existing ]]; then
 fi
 primary=${PRIMARY_HOSTED_ZONE_ID:-}
 secondary=${SECONDARY_HOSTED_ZONE_ID:-}
-if [[ -z "$primary" || -z "$secondary" ]] && installation=$(read_stack "${GITHUB_STACK_NAME:-first-light-github-oidc}"); then
+if [[ -z "$primary" || -z "$secondary" ]]; then
+  installation=$(read_stack "${GITHUB_STACK_NAME:-first-light-github-oidc}")
   primary=${primary:-$(jq -r '.Parameters[]? | select(.ParameterKey=="PrimaryHostedZoneId").ParameterValue' <<< "$installation")}
   secondary=${secondary:-$(jq -r '.Parameters[]? | select(.ParameterKey=="SecondaryHostedZoneId").ParameterValue' <<< "$installation")}
 fi
-for zone in "${primary:-Z00547713V1Q08560PP6M}" "${secondary:-Z02417622JRJF2EWPP15F}"; do
+for zone in "$primary" "$secondary"; do
+  if [[ -z "$zone" ]]; then
+    printf 'No hosted zone recorded. Supply both zone IDs or complete managed setup.\n' >&2
+    exit 1
+  fi
   aws_site route53 get-hosted-zone --id "$zone" --query '{Name:HostedZone.Name,Private:HostedZone.Config.PrivateZone}' --output table
 done

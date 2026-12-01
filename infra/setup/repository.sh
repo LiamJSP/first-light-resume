@@ -24,9 +24,14 @@ github_remote_name() {
   printf '%s\n' "$value"
 }
 
+same_github_name() (
+  shopt -s nocasematch
+  [[ "$1" == "$2" ]]
+)
+
 prepare_repository() {
   local remote_name='' origin_url='' push_url fetch_from inferred id existing repo_json author email branches base remote_commit='' branch changes
-  local -a paths=(.github .gitignore .nvmrc astro.config.mjs svelte.config.js svgo.config.mjs tsconfig.json package.json package-lock.json playwright.config.ts lighthouserc.json CONTENT.md DEPLOYMENT.md README.md SEO-AUDIT.md VERIFICATION.md setup.sh src public infra scripts tests)
+  local -a paths=(.github .gitattributes .gitignore .nvmrc astro.config.mjs svelte.config.js svgo.config.mjs tsconfig.json package.json package-lock.json playwright.config.ts lighthouserc.json CONTENT.md DEPLOYMENT.md README.md SEO-AUDIT.md VERIFICATION.md setup.sh src public infra scripts tests)
   # An unpacked folder can live inside another checkout. Give the site its own root.
   if [[ ! -e .git ]]; then git init --initial-branch=main .; fi
   [[ "$(git rev-parse --show-toplevel)" -ef "$ROOT" ]] || fail 'Run setup in the résumé project root.'
@@ -36,7 +41,7 @@ prepare_repository() {
     remote_name=$(github_remote_name "$origin_url")
     local push_name
     push_name=$(github_remote_name "$push_url")
-    [[ "${push_name,,}" == "${remote_name,,}" ]] || fail 'Origin fetch and push destinations differ. Select one résumé repository before setup.'
+    same_github_name "$push_name" "$remote_name" || fail 'Origin fetch and push destinations differ. Select one résumé repository before setup.'
   fi
   if [[ -z "$requested_repo" && -z "$remote_name" ]]; then
     # Reuse an installed site's repository even when starting from another fresh ZIP.
@@ -45,12 +50,13 @@ prepare_repository() {
     if [[ -n "$id" ]]; then
       inferred=$(github_object "repositories/$id")
       remote_name=$(jq -r '.full_name // empty' <<< "$inferred")
+      [[ -n "$remote_name" ]] || fail 'The active GitHub account cannot see the repository bound to this site. Check gh auth status and repository access, or use --repo to select an intentional replacement.'
     fi
   fi
   target=${requested_repo:-${remote_name:-$login/first-light-resume}}
   if [[ "$target" != */* ]]; then target="$login/$target"; fi
   [[ "$target" =~ ^[[:alnum:]][[:alnum:]_.-]*/[[:alnum:]_.-]+$ ]] || fail 'Use a repository name or OWNER/NAME.'
-  if [[ -n "$origin_url" && "${target,,}" != "${remote_name,,}" ]]; then fail 'The requested repository differs from this checkout’s origin.'; fi
+  if [[ -n "$origin_url" ]] && ! same_github_name "$target" "$remote_name"; then fail 'The requested repository differs from this checkout’s origin.'; fi
 
   repo_json=$(github_object "repos/$target")
   if [[ "$repo_json" == null ]]; then
@@ -105,7 +111,10 @@ prepare_repository() {
     fi
   fi
   if [[ -z "$origin_url" ]]; then
-    git remote add origin "https://github.com/$target.git"
+    origin_url="https://github.com/$target.git"
+    git remote add origin "$origin_url"
+  fi
+  if [[ "$origin_url" == https://github.com/* ]]; then
     git config --local --replace-all credential.https://github.com.helper ''
     git config --local --add credential.https://github.com.helper '!gh auth git-credential'
   fi

@@ -1,8 +1,8 @@
 ---
-title: Cloverbrowser
+title: CloverBrowser
 summary: A WordPress file browser that lets administrators decide which folders a team can use and who can open, edit or upload files.
 role: Developer and owner
-years: Recent work
+years: '2026'
 stack: [WordPress, PHP]
 featured: false
 order: 6
@@ -22,4 +22,4 @@ draftContent: false
 
 ## A file browser for teams
 
-I built Cloverbrowser through Red Clover for teams that share files on a WordPress site. Administrators can assign folders to roles and choose which actions people with each role can take inside them.
+I built CloverBrowser through Red Clover for teams that share files on a WordPress site. Administrators can assign folders to roles and choose which actions people with each role can take inside them.

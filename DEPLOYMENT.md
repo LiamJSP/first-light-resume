@@ -1,75 +1,64 @@
-# Publish First Light to AWS
+# Publishing First Light
 
-The résumé site is already live at `liamshermanparris.ca`. From the extracted project folder on openSUSE, sign in to GitHub CLI as the repository owner or administrator and run this command.
+## Routine releases
 
-```bash
-bash setup.sh
-```
+For the connected portfolio, push a commit to `main` or merge a pull request. GitHub Actions builds the site, runs Chromium checks, uploads the checked artifact to S3, refreshes CloudFront and compares the live homepage, HTML résumé and PDF with the release files. Pull requests run validation. [Release workflow](./.github/workflows/deploy.yml) · [Publishing action](./.github/actions/publish-site/action.yml)
 
-Setup uses your current AWS session or prompts for sign-in. Select the AWS account that hosts the site. To use the profile from the original workstation deployment, run `AWS_PROFILE=saas-admin bash setup.sh`. Missing workstation tools are installed as needed. Node, npm and the browser suite run on GitHub’s runner.
+| From the repository checkout | Command |
+| --- | --- |
+| List recent releases and their run IDs | `gh run list --workflow deploy.yml --branch main --limit 5` |
+| Follow a run and return its exit status | `gh run watch RUN_ID --exit-status` |
+| Read the failed step’s log | `gh run view RUN_ID --log-failed` |
+| Publish the current main commit again | `gh workflow run deploy.yml --ref main` |
 
-## Connect the existing site
+Replace `RUN_ID` with the numeric ID from the first command. To roll back a content change, revert its commit and push the revert to `main`. An Actions run for an older commit checks the current branch head before it uploads.
 
-1. Before creating a repository, changing GitHub settings or provisioning AWS resources, setup finds the enabled CloudFront distribution with the exact canonical hostname. It checks that the public home page answers over HTTPS through CloudFront, follows the distribution’s default behavior to its S3 origin, and verifies the bucket owner. The terminal prints the AWS account, distribution ID and S3 path.
-2. On the first connection, setup compares the public home page or résumé PDF with the corresponding S3 object. If neither matches, setup stops. An existing connection must match its saved distribution, bucket and origin path. This works for a launch from the original `npm run deploy`, a stack with another name, or a compatible site assembled in the console.
-3. Setup creates or reuses the GitHub repository and enables Actions. A new repository defaults to private `first-light-resume` under the signed-in account. It also recognizes a checkout’s existing origin or a repository already bound to the site. Importing a ZIP that would replace tracked files asks for confirmation.
-4. Setup creates or updates the separate `first-light-live-publisher` identity stack in `us-east-1`. It reuses the account’s GitHub OIDC provider or creates one. Its role can inspect the saved target, write release files under the selected S3 path and invalidate that distribution. The site’s infrastructure stays under its existing ownership.
-5. Setup pushes `main` and follows the release. Each production job rechecks the distribution, S3 owner and saved origin before uploading. It uploads hashed assets first, then mutable files such as the PDF, then HTML. After CloudFront invalidation it compares the public home page, HTML résumé and PDF with the exact build artifact. Running setup again on an unchanged `main` requests a release for the verified target.
+## One-time setup for the site operator
 
-To see the target before connecting GitHub, run this command. It performs read-only checks in AWS and can prompt for local tool installation or AWS sign-in.
+Use the AWS account that owns the portfolio and a GitHub account with administrative access to its repository. The hosting scripts target `liamshermanparris.ca` and `liamshermanparris.com`. To host a separate copy elsewhere, build and serve `dist/` on your static host and set the canonical hostname for that copy. [Domain settings](./SEO-AUDIT.md)
 
-```bash
+| Platform | Prepare the publishing shell |
+| --- | --- |
+| Windows | From an administrator PowerShell, run `wsl --install -d Ubuntu`. Restart if prompted, open Ubuntu and put the checkout in your Linux home directory. Follow the Ubuntu row and sign in inside WSL. [Microsoft’s WSL guide](https://learn.microsoft.com/en-us/windows/wsl/install) |
+| macOS | With Homebrew installed, run `brew install git gh`. Run the setup commands below in Terminal. |
+| Debian / Ubuntu | Run `sudo apt-get update && sudo apt-get install -y git gh`. If your package is missing or too old for `gh variable set`, use the [official GitHub CLI packages](https://github.com/cli/cli/blob/trunk/docs/install_linux.md). |
+| openSUSE Tumbleweed | Run `sudo zypper install git-core gh`. |
+| Arch Linux | On an up-to-date system, run `sudo pacman -S --needed git github-cli`. |
+
+From the folder containing `setup.sh`, sign in to GitHub if needed. Inspect the target first.
+
+```sh
+gh auth login --hostname github.com
 bash setup.sh --inspect
 ```
 
-The account used for setup needs read access to CloudFront distributions, the bucket and the two sample files, as well as permission to inspect or create the publisher identity stack and its IAM resources. The supported origin is a virtual-hosted S3 REST or S3 website endpoint. A path such as `/portfolio` scopes uploads to that prefix. Ambiguous aliases, a disabled distribution, and behaviors that send paths to different origins stop discovery. Correct the AWS profile or inspect that routing before continuing. [CloudFront hostname selection](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/CNAMEs.html) · [CloudFront origin configuration](https://docs.aws.amazon.com/cli/latest/reference/cloudfront/get-distribution-config.html)
+Inspection may install missing workstation tools or prompt for AWS sign-in. It reads the live AWS configuration and prints the account, CloudFront distribution and S3 origin without changing hosting or GitHub. To choose a particular configured profile, use `AWS_PROFILE=my-profile bash setup.sh --inspect` and use the same prefix for setup. Linux setup can install the signed AWS CLI v2 on x86-64 or ARM64. macOS uses Homebrew for a missing CLI. [AWS CLI installation](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
-### Repository and AWS choices
+When the printed target matches the portfolio, bind it and publish.
 
-| Goal | Command |
-| --- | --- |
-| Use a specific AWS profile for discovery | `AWS_PROFILE=saas-admin bash setup.sh --inspect` |
-| Choose another repository name | `bash setup.sh --repo my-resume` |
-| Create a public repository | `bash setup.sh --repo my-resume --public` |
-| Use an organization repository you administer | `bash setup.sh --repo YOUR_ORG/my-resume` |
-
-An explicit AWS profile or exported credentials take precedence. Otherwise setup selects the `first-light` profile or your sole configured profile, and asks you to choose if several others exist. On a new workstation it offers IAM Identity Center or AWS console sign-in. Existing repositories keep their visibility and Git history.
-
-The live-site path can discover the original AWS-generated bucket even when the hosting stack has a custom name. Optionally set `STACK_NAME` to check that a particular stack’s `DistributionId` and `SiteBucketName` outputs match the discovered site. `SITE_BUCKET_NAME` can likewise assert the expected bucket. `GITHUB_STACK_NAME` selects a separate publisher identity stack if you use custom naming. Reruns stop if a saved target has moved.
-
-### GitHub Actions and AWS access
-
-| Event | Result |
-| --- | --- |
-| Pull request or manual **Validate site** | Checks deployment scripts and CloudFormation templates, installs locked dependencies, checks Astro and Svelte, builds the site and runs the Chromium suite. |
-| Push to `main` or manual **Deploy site** on `main` | Runs the checks with final-content validation, saves the build as a release artifact, downloads it by ID and publishes it to the configured target. |
-
-The workflow prefers GitHub’s `production` environment and honors its protection rules. If the private repository’s plan excludes environments, setup can bind its publishing job directly to `main`. Moving an existing protected installation to branch-based access requires confirmation. AWS trust checks the repository and owner IDs, the exact subject, audience and `refs/heads/main`, plus the environment claim when applicable. Set `GITHUB_SUBJECT` if your organization customizes its subject. [GitHub deployment environments](https://docs.github.com/en/rest/deployments/environments) · [GitHub OIDC subjects](https://docs.github.com/en/actions/reference/security/oidc) · [AWS condition keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html)
-
-| Actions variable | Purpose |
-| --- | --- |
-| `AWS_DEPLOY_ROLE_ARN` | Role the publishing job assumes. Stored in the production environment or at repository level for branch-based releases. |
-| `AWS_BOOTSTRAP_STACK` | Identity stack containing the binding for this release. Stored alongside the role ARN. |
-| `FIRST_LIGHT_RELEASE_CONTEXT` | Repository variable selecting `environment`, `branch` or, during fresh provisioning, `awaiting-dns`. |
-
-Production runs are serialized. A run for an older commit stops if `main` has moved. Artifacts remain available for seven days. To release the current commit again from the checkout, run `gh workflow run deploy.yml --ref main`.
-
-## Provisioning a genuinely new installation
-
-Use this separate entry point for a new site that has no existing public routing, or to resume a previous fresh installation.
-
-```bash
-bash setup.sh --new-site
+```sh
+bash setup.sh
 ```
 
-This path uses the `first-light-github-oidc` identity stack and the `first-light-site` hosting stack in `us-east-1`. On first install it discovers or creates public Route 53 zones for `liamshermanparris.ca` and `liamshermanparris.com`. If registrar delegation is pending, it prints the assigned nameservers, pushes the source and enables CI. Once delegation takes effect, rerun `bash setup.sh --new-site`.
+The default mode adopts the manually launched site. On first adoption it compares either the homepage or PDF at the public URL with the S3 object. It records the distribution and bucket prefix in a separate publisher stack. Future releases check that binding and preserve unrelated files in an adopted origin. A fresh checkout can reuse the bound repository. Use `--repo OWNER/NAME` to choose a repository explicitly. Add `--public` to create it with public visibility.
 
-The first managed release provisions the certificate, distribution and private versioned bucket, uploads the files, and then enables the public aliases. Later managed releases apply the hosting template and prune retired HTML routes in the dedicated bucket. New AWS hosting and hosted zones use the selected account’s billing. You can specify `STACK_NAME`, `GITHUB_STACK_NAME`, `SITE_BUCKET_NAME`, `PRIMARY_HOSTED_ZONE_ID` and `SECONDARY_HOSTED_ZONE_ID` when provisioning.
+## AWS access and fresh hosting
 
-## Workstation publishing and recovery
+The publish job exchanges GitHub’s OIDC identity for temporary AWS credentials. Setup records the role and stack as Actions variables. It uses the `production` environment where available, with a branch-bound mode for private repositories on plans without environments. The selected repository and `main` are part of the trust policy. [Publisher template](./infra/cloudformation/live-publisher.yaml) · [GitHub’s AWS OIDC guide](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
 
-If validation fails, setup prints the failed step, any available GitHub failure annotations, and the command for the full log. On a Chromium failure, open the run’s `chromium-failure-…` artifact for the Playwright error context and any retry traces. Correct the reported issue and run `bash setup.sh` from the updated checkout to release the fix.
+Use `bash setup.sh --new-site` only when provisioning fresh hosting for these domains or resuming that installation. This creates billable AWS resources in the selected account. If setup prints nameservers, configure the registrar delegation, wait for it to propagate, then repeat the command. Hosted zone IDs come from the installation or discovery in that account. [Hosting template](./infra/cloudformation/site.yaml)
 
-With Node from `.nvmrc`, npm and the AWS tools installed, `AWS_PROFILE=saas-admin npm run deploy` builds and publishes to the existing site. Substitute the profile selected during setup. `npm run deploy:ci` publishes a validated local `dist/` with an existing AWS session. `npm run doctor` reports the active identity and live target. The project commands find the user-local AWS CLI installed by setup. Coordinate workstation uploads with any in-progress Actions release.
+```mermaid
+flowchart TD
+    live{"Is the site already live?"}
+    live -->|Yes| adopt["Verify existing CloudFront and S3 origin"]
+    live -->|No| zones["Find or create public DNS zones"]
+    zones --> dns{"Are nameservers delegated?"}
+    dns -->|No| registrar["Set registrar nameservers and resume setup"]
+    registrar --> dns
+    dns -->|Yes| provision["Provision hosting"]
+    adopt --> release["Publish to the verified origin"]
+    provision --> release
+```
 
-For a content rollback, revert the release commit on `main` and push. Files already in the live bucket outside the new build remain available. If a release fails after upload or invalidation, inspect the failed step and public URL in the run log, then rerun the current release. If the distribution or origin was intentionally migrated, inspect it with `bash setup.sh --inspect`. To establish a new binding after confirming the migration, choose a new `GITHUB_STACK_NAME` and rerun setup. A fresh binding repeats the S3 content comparison.
+If Git reports “Repository not found,” check `git remote get-url origin`, `gh api user --jq .login` and `gh repo view OWNER/NAME` in the same shell. A local `.git` directory can coexist with an inaccessible remote. If the CLI can open the intended repository and plain Git over HTTPS still fails, run `gh auth setup-git --hostname github.com` and retry `git fetch origin main`. [GitHub CLI credential helper](https://cli.github.com/manual/gh_auth_setup-git)

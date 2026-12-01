@@ -2,7 +2,7 @@
 title: Cloversight
 summary: I launched a monitoring service that lets site owners compare page screenshots across regions and screen sizes, then review and acknowledge changes in a portal.
 role: Product owner and developer
-years: Recent work
+years: '2026'
 stack: [Node.js, Playwright, AWS, SQS, Lambda, S3, CloudFormation]
 featured: true
 order: 2

@@ -1,35 +1,38 @@
-# Site content
+# Editing the portfolio
 
-The public profile combines the General résumé’s employment history with selected examples from the specialized résumés. Update the contact details, availability, experience and skills in `src/data/site.ts`. The home and HTML résumé pages use the same role records.
+| Change | Source |
+| --- | --- |
+| Employment, contact, skills, availability or profile links | [Shared profile data](./src/data/site.ts) |
+| Downloadable résumé | Replace [public/resume.pdf](./public/resume.pdf). The HTML résumé reads the profile data separately. |
+| Case study | Add or edit a Markdown file in [projects](./src/content/projects). |
+| Blog post | Add or edit a Markdown file in [writing](./src/content/writing). |
 
-## Résumé download
+## Publish a blog post
 
-`public/resume.pdf` is the General résumé supplied in the audited kit. Download links continue to use `/resume.pdf`. The printable HTML résumé at `/resume/` adds links to case studies. When updating the résumé, replace the PDF and reconcile the shared role records with the new work history.
+Create a file such as `src/content/writing/checking-a-catalog.md`. Its filename becomes `/writing/checking-a-catalog/`. Keep the filename when revising a published post so existing links keep working.
 
-## Projects and writing
+Start with the fields below, using the article’s own title, description, date, topic and estimated reading time. Write the article below the closing delimiter. Second-level headings appear in its table of contents.
 
-Project entries live in `src/content/projects/`. Mark a project as `featured` to include it on the home page and HTML résumé. The Work index includes every project, sorted by `order`. Use the `links` field for product, repository and public case-study URLs. Individual project dates use “Recent work” when dates are unavailable. The OpenWater systems onboarding entry spans the employment period.
+```yaml
+---
+title: Checking a migrated catalog
+description: How I compared the original product pages with their WooCommerce replacements.
+publishDate: 2026-12-01
+topic: Web development
+readTime: 3 min
+featured: false
+draftContent: true
+---
+```
 
-Project notes live in `src/content/writing/`. Keep the original publication date when revising a note and set `updatedDate` for the revision.
+Run `npm run dev` to preview the post. Set `draftContent: false` when it is ready. Production checks block a release that includes a draft. Set `featured: true` to make the post eligible for the four newest featured spots on Home. To mark a revision, add `updatedDate` and keep the original `publishDate`.
 
-Set an optional `roleFocus` on a case study when the responsibilities need context beyond the formal job title. It appears under the project name in Selected Work.
+Commit the file and merge or push to `main` on the configured repository. The build generates the article, writing index, RSS, sitemap and search entry from the same file. [Published example](./src/content/writing/cloversight.md) · [Release guide](./DEPLOYMENT.md)
 
-## Contact and profiles
+## Edit a case study
 
-Contact actions use the Outlook address in `src/data/site.ts`. Developer profiles are rendered by `src/components/ProfileBadges.astro`.
+Every project appears in the work browser on Home, sorted by `order`. Give a new entry a distinct order and set `featured: true` to include it on the HTML résumé. Use `roleFocus` when the responsibilities need more context than the formal job title. Quote a single year, such as `years: '2024'`, or omit the field when the date is unknown. [OpenWater example](./src/content/projects/openwater-integrations.md) · [Field definitions](./src/content.config.ts)
 
-## Home and About artwork
+## Artwork
 
-The Gator Days window uses `public/resumecomic.png`. On Home and About, clicking the image opens the address in `site.resumeComicUrl` in `src/data/site.ts`. Change that one value to switch destinations, or set it to `''` to turn off the image link. The separate “You need this comic in your life” link opens the PNG.
-
-Push the change to `main` to publish it through the existing release workflow. Removing the PNG restores the lagoon at the next build. The comic’s alt text lives in `src/components/ProfileArtwork.astro`.
-
-The PNG counts toward the existing 8 MiB limit for the built site.
-
-## SVG
-
-`public/assets/foreground/oak-bough-moss.svg` is the supplied corrected file. `npm run build` regenerates its static reduced-motion variant.
-
-## Validation
-
-Run `npm run check`, `REQUIRE_FINAL_CONTENT=1 npm run preflight`, `npm run build`, and `npm run test:e2e` before deploying.
+*Gator Days* is credited to @FieldExplores. The Home and About windows share [the artwork component](./src/components/ProfileArtwork.astro). The image opens `site.resumeComicUrl`. An empty value turns the image link off. The caption opens the original [PNG](./public/resumecomic.png). When replacing the artwork, update its credit, description and dimensions. Removing the PNG selects the illustrated lagoon at the next build.

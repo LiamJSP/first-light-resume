@@ -22,17 +22,17 @@ const destination = comicUrl.replace(/^https?:\/\/(?:www\.)?/i, '');
   <Frame
     class="artwork-frame"
     href={comicUrl || undefined}
-    aria-label={comicUrl ? `Visit ${destination} from the résumé comic` : undefined}
   >
     <img
       src={hasComic ? comic : lagoon}
       data-motion-src={hasComic ? undefined : lagoon}
       data-static-src={hasComic ? undefined : '/assets/background/vignette-lagoon-static.svg'}
-      alt={hasComic ? 'Liam Sherman Parris’s résumé comic' : 'A flat-colour lagoon at dawn, framed by palms and hanging moss.'}
-      width="480"
-      height="360"
+      alt={hasComic ? 'A coworker tells a gator looking up a computer fix that he could do it himself. The gator agrees. After a long pause, the coworker offers to get coffee.' : 'A flat-colour lagoon at dawn, framed by palms and hanging moss.'}
+      width={hasComic ? 1080 : 480}
+      height={hasComic ? 1080 : 360}
       fetchpriority={fetchpriority}
     />
+    {comicUrl && <span class="visually-hidden">Visit {destination}</span>}
   </Frame>
-  <span slot="status">{hasComic ? <a href={comic} title="Open the full-size Gator Days comic">You need this comic in your life</a> : lagoonCaption}</span>
+  <span slot="status" class="grow">{hasComic ? <a href={comic}>CREDIT: FieldExplores - You need this comic in your life</a> : lagoonCaption}</span>
 </Window>

@@ -1,30 +1,13 @@
-# Technical SEO audit
+# Search and sharing
 
-Checked against the generated static HTML and the repository's CloudFront template. This is a code audit, not a live crawl of the deployed domain.
-
-## In place
-
-| Area | Result |
+| Output | Source |
 | --- | --- |
-| Crawlable content | Astro prerenders headings, body copy, project links, and essay links into HTML. The Svelte islands enhance those pages without supplying the only copy or links. |
-| Titles and descriptions | Every route has a distinct title and description. The work index and résumé now describe their purpose in terms a prospective employer can recognize. |
-| Canonical URLs | Every page emits an absolute canonical URL and matching `og:url`. The CloudFront viewer-request function redirects alternate hosts, extensionless clean URLs, and explicit `index.html` URLs to the primary trailing-slash URL when there is no query string. Query-bearing primary requests continue to serve the page with its canonical tag. |
-| Discovery | `robots.txt` links to the generated sitemap index. The sitemap contains the 13 canonical pages and excludes the `noindex` 404 page; that error page also omits canonical and structured-data URLs. Both work and writing entries have server-rendered internal links. |
-| Structured data | Pages publish linked `Person`, `WebSite`, and `WebPage` entities. The About page is a `ProfilePage`; project case studies have `Article` data, and essays have `BlogPosting` data with their actual Markdown publication and optional update dates. No placeholder profile URLs are added as `sameAs`. |
-| Language and sharing | HTML uses `en-CA`. Open Graph and Twitter metadata use each page's title and description; published essays expose article dates. |
-| Validation | `npm run build` checks canonical URLs, sitemap coverage, noindex on 404, JSON-LD, link targets, and image dimensions. |
+| Page titles, descriptions, canonical links and social previews | [Base layout](./src/layouts/BaseLayout.astro). Project pages use case-study metadata. Blog posts add publication and revision dates. |
+| Sitemap and crawler instructions | [Astro configuration](./astro.config.mjs) generates the sitemap. [robots.txt](./public/robots.txt) points crawlers to its index. |
+| RSS and the site search index | [RSS feed](./src/pages/rss.xml.ts) reads posts in publication order. [Search data](./src/pages/search.json.ts) includes projects and writing. |
+| Missing pages | [404 page](./src/pages/404.astro) requests `noindex`. The build checks that it has no canonical URL and is absent from the sitemap. |
+| Previous Work index | [The old index](./src/pages/work/index.astro) redirects to `/#work` and is excluded from the sitemap. Each case study retains its own indexable URL. |
 
-## Before publishing
+The canonical origin is `https://liamshermanparris.ca`. When adapting the portfolio for another domain, update the site URL in [Astro](./astro.config.mjs), the [profile data](./src/data/site.ts), [robots.txt](./public/robots.txt) and the [build checker](./scripts/verify-build.mjs). Set the new host to serve directory indexes and return HTTP 404 for unknown pages. The supplied AWS setup targets Liam’s domains.
 
-The site copy now reflects the supplied resume and project notes. The quote banner and sample content have been removed. See `CONTENT.md` for content and resume maintenance. Strict production preflight passes. Structured data reflects the supplied copy; it does not verify career claims.
-
-After deploying, inspect the live response status and canonical header markup on the primary and alternate domains, then submit `https://liamshermanparris.ca/sitemap-index.xml` in Google Search Console. Local builds cannot verify CloudFront behavior, search indexing, or rich-result eligibility.
-
-## Sources
-
-- [Google Search Central: canonicalization](https://developers.google.com/search/docs/crawling-indexing/canonicalization)
-- [Google Search Central: page descriptions](https://developers.google.com/search/docs/appearance/snippet)
-- [Google Search Central: Article structured data](https://developers.google.com/search/docs/appearance/structured-data/article)
-- [Google Search Central: ProfilePage structured data](https://developers.google.com/search/docs/appearance/structured-data/profile-page)
-- [Astro sitemap integration](https://docs.astro.build/en/guides/integrations-guide/sitemap/)
-- [AWS CloudFront Functions event structure](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/functions-event-structure.html)
+[Public sitemap](https://liamshermanparris.ca/sitemap-index.xml) · [Public RSS feed](https://liamshermanparris.ca/rss.xml)

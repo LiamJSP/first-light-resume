@@ -44,7 +44,7 @@ if ! detail=$(gh api "$endpoint" --silent 2>&1); then
     earlier=$(jq -r '[.Parameters[]? | {key:.ParameterKey,value:.ParameterValue}] | from_entries | .ReleaseContext // (if .GitHubSubject then "environment" else "new" end)' <<< "$repository_identity")
     # A plan restriction on a private repository is distinct from a missing
     # permission. Keep an installed production environment's protection rules.
-    if [[ $(jq -r .private <<< "$repo") == true && "$detail" == *'HTTP 403'* && "${detail,,}" == *'upgrade'* ]]; then
+    if [[ $(jq -r .private <<< "$repo") == true && "$detail" == *'HTTP 403'* ]] && grep -Fiq upgrade <<< "$detail"; then
       if [[ "$earlier" == environment ]]; then
         printf 'The current GitHub plan cannot enforce the previous production environment. AWS can restrict releases to this repository and main.\n' >&2
         read -r -p 'Switch this installation to main-branch OIDC? [y/N] ' switch_context || exit 1
@@ -59,10 +59,10 @@ if ! detail=$(gh api "$endpoint" --silent 2>&1); then
   fi
 fi
 subject_context='environment:production'
-variable_scope=(--env production)
+variable_scope=(--repo "$target" --env production)
 if [[ "$context" == branch ]]; then
   subject_context='ref:refs/heads/main'
-  variable_scope=()
+  variable_scope=(--repo "$target")
 fi
 legacy_subject="repo:$owner/$repository:$subject_context"
 immutable_subject="repo:$owner@$owner_id/$repository@$repo_id:$subject_context"
@@ -80,9 +80,9 @@ else
     if [[ -z "$bucket" ]]; then bucket=$(new_bucket_name "$site_stack" "$account"); fi
     preferred_primary=${PRIMARY_HOSTED_ZONE_ID:-$(jq -r '.PrimaryHostedZoneId // empty' <<< "$previous")}
     preferred_secondary=${SECONDARY_HOSTED_ZONE_ID:-$(jq -r '.SecondaryHostedZoneId // empty' <<< "$previous")}
-    resolve_public_zone liamshermanparris.ca "$preferred_primary" Z00547713V1Q08560PP6M "$account"
+    resolve_public_zone liamshermanparris.ca "$preferred_primary" "$account"
     primary_zone=$resolved_zone
-    resolve_public_zone liamshermanparris.com "$preferred_secondary" Z02417622JRJF2EWPP15F "$account"
+    resolve_public_zone liamshermanparris.com "$preferred_secondary" "$account"
     secondary_zone=$resolved_zone
   else
     bucket=$(stack_output "$state" SiteBucketName)
@@ -105,8 +105,8 @@ aws_site cloudformation deploy --stack-name "$bootstrap_stack" --template-file "
 
 identity=$(read_stack "$bootstrap_stack")
 role=$(stack_output "$identity" RoleArn)
-gh variable set AWS_DEPLOY_ROLE_ARN "${variable_scope[@]}" --repo "$target" --body "$role"
-gh variable set AWS_BOOTSTRAP_STACK "${variable_scope[@]}" --repo "$target" --body "$bootstrap_stack"
+gh variable set AWS_DEPLOY_ROLE_ARN "${variable_scope[@]}" --body "$role"
+gh variable set AWS_BOOTSTRAP_STACK "${variable_scope[@]}" --body "$bootstrap_stack"
 if [[ "$dns_pending" == true ]]; then context=awaiting-dns; fi
 # This flag is read while GitHub is scheduling jobs, before environment variables are available.
 gh variable set FIRST_LIGHT_RELEASE_CONTEXT --repo "$target" --body "$context"

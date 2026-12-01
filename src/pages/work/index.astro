@@ -1,24 +1,20 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Window from '../../components/Window.astro';
-import ProjectExplorer from '../../components/ProjectExplorer.svelte';
-
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data }));
+import { site } from '../../data/site';
 ---
 
-<BaseLayout title="Software Projects & Case Studies" description="Software projects and case studies by full-stack developer Liam Sherman Parris, including the problem, role, stack, and results." ground="sunrise" section="work">
-  <main id="main" class="page-grid" tabindex="-1">
-    <header class="page-intro">
-      <p class="eyebrow">Business and hobby projects</p>
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0;url=/#work" />
+    <title>Work · {site.name}</title>
+  </head>
+  <body>
+    <main>
       <h1>Work</h1>
-      <p>Client migrations, enterprise integrations and monitoring software, alongside my PSP homebrew and volunteer work.</p>
-    </header>
-    <div class="col-12" style="margin-block: 2rem 6rem">
-      <Window title="All projects" icon="work" status={`${projects.length} projects · use the arrow keys`}>
-        <ProjectExplorer client:load projects={explorerProjects} filterable />
-      </Window>
-    </div>
-  </main>
-</BaseLayout>
+      <p><a href="/#work">Open the work browser on the home page</a></p>
+    </main>
+  </body>
+</html>

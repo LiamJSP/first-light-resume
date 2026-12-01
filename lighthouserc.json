@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/", "http://localhost/work/", "http://localhost/writing/"]
+      "url": ["http://localhost/", "http://localhost/work/openwater-integrations/", "http://localhost/writing/"]
     },
     "assert": {
       "assertions": {

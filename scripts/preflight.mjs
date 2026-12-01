@@ -1,4 +1,6 @@
 import { access, readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { parse } from 'yaml';
 
 const required = [
   'astro.config.mjs',
@@ -15,24 +17,33 @@ await Promise.all(required.map((path) => access(path)));
 const site = await readFile('src/data/site.ts', 'utf8');
 const template = await readFile('infra/cloudformation/site.yaml', 'utf8');
 const contentDirectories = ['src/content/projects', 'src/content/writing'];
-const contentFiles = (await Promise.all(contentDirectories.map(async (directory) =>
-  (await readdir(directory)).filter((file) => file.endsWith('.md')).map((file) => `${directory}/${file}`)
-))).flat();
-const draftFiles = (await Promise.all(contentFiles.map(async (file) => ({
-  file,
-  source: await readFile(file, 'utf8')
-})))).filter((entry) => /draftContent:\s*true/.test(entry.source)).map((entry) => entry.file);
+const draftFiles = [];
+for (const directory of contentDirectories) {
+  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    const source = await readFile(file, 'utf8');
+    const header = source.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+    if (!header) throw new Error(`Missing Markdown front matter in ${file}.`);
+    let metadata;
+    try {
+      metadata = parse(header[1]);
+    } catch (error) {
+      throw new Error(`Invalid front matter in ${file}: ${error.message}`, { cause: error });
+    }
+    if (metadata?.draftContent !== false) draftFiles.push(file);
+  }
+}
 
-for (const value of ['liamshermanparris.ca', 'liamshermanparris.com', 'Z00547713V1Q08560PP6M', 'Z02417622JRJF2EWPP15F']) {
+for (const value of ['liamshermanparris.ca', 'liamshermanparris.com']) {
   if (!template.includes(value)) throw new Error(`AWS template is missing ${value}`);
 }
 
 if (site.includes('contentIsSample: true') || draftFiles.length) {
-  const message = `Content warning: career history, project metrics, essays, or contact details still contain sample/draft material (${draftFiles.length} Markdown files marked draft). See CONTENT.md.`;
-  if (process.env.REQUIRE_FINAL_CONTENT === '1') {
-    console.error(`Production deployment blocked. ${message}`);
-    console.error('Finalize the content and clear its draft flags, or deliberately preview it with REQUIRE_FINAL_CONTENT=0.');
-    process.exit(2);
+  const message = ['Content still marked as a draft:', ...(site.includes('contentIsSample: true') ? ['src/data/site.ts'] : []), ...draftFiles].join('\n  ');
+  if (process.env.REQUIRE_FINAL_CONTENT === '1' || process.argv.includes('--release')) {
+    throw new Error(`${message}\nMark finished entries with draftContent: false before publishing. See CONTENT.md.`);
   }
   console.warn(message);
 }
