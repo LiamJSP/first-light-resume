@@ -334,7 +334,9 @@
   .profile-badge:active { translate: 0 0; box-shadow: 0 1px 0 rgb(7 32 31 / 22%); }
 
   .picture-body { padding: 0 !important; aspect-ratio: 4 / 3; background: var(--lagoon-deep) !important; }
-  .picture-body img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .artwork-frame { display: block; block-size: 100%; }
+  .artwork-frame:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+  .picture-body img { inline-size: 100%; block-size: 100%; object-fit: contain; }
 
   .flora-edge {
     position: absolute;

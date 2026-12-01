@@ -1,0 +1,38 @@
+---
+import { statSync } from 'node:fs';
+import { site } from '../data/site';
+import Window from './Window.astro';
+
+interface Props {
+  class?: string;
+  lagoonCaption?: string;
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const { class: className, lagoonCaption = 'SVG · dawn on still water', fetchpriority } = Astro.props;
+const comic = '/resumecomic.png';
+const lagoon = '/assets/background/vignette-lagoon.svg';
+const hasComic = statSync('public/resumecomic.png', { throwIfNoEntry: false })?.isFile();
+const comicUrl = hasComic ? site.resumeComicUrl.trim() : '';
+const Frame = comicUrl ? 'a' : 'div';
+const destination = comicUrl.replace(/^https?:\/\/(?:www\.)?/i, '');
+---
+
+<Window title={hasComic ? 'resumecomic.png' : 'lagoon.svg'} icon="sun" as="figure" class={className} contentClass="picture-body">
+  <Frame
+    class="artwork-frame"
+    href={comicUrl || undefined}
+    aria-label={comicUrl ? `Visit ${destination} from the résumé comic` : undefined}
+  >
+    <img
+      src={hasComic ? comic : lagoon}
+      data-motion-src={hasComic ? undefined : lagoon}
+      data-static-src={hasComic ? undefined : '/assets/background/vignette-lagoon-static.svg'}
+      alt={hasComic ? 'Liam Sherman Parris’s résumé comic' : 'A flat-colour lagoon at dawn, framed by palms and hanging moss.'}
+      width="480"
+      height="360"
+      fetchpriority={fetchpriority}
+    />
+  </Frame>
+  <span slot="status">{hasComic ? <a href={comic}>View full-size comic</a> : lagoonCaption}</span>
+</Window>

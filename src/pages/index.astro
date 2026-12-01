@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Window from '../components/Window.astro';
+import ProfileArtwork from '../components/ProfileArtwork.astro';
 import ProjectExplorer from '../components/ProjectExplorer.svelte';
 import Toolbox from '../components/Toolbox.svelte';
 import Still from '../components/Still.astro';
@@ -42,9 +43,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
         <span slot="status"><a href="/resume/">Read résumé online</a></span>
       </Window>
 
-      <Window title="lagoon.svg" icon="sun" as="figure" class="col-5 drop-1" contentClass="picture-body" status="SVG · the moss moves if you wait">
-        <img src="/assets/background/vignette-lagoon.svg" data-motion-src="/assets/background/vignette-lagoon.svg" data-static-src="/assets/background/vignette-lagoon-static.svg" alt="A flat-colour lagoon at dawn, framed by palms and hanging moss." width="480" height="360" fetchpriority="high" />
-      </Window>
+      <ProfileArtwork class="col-5 drop-1" lagoonCaption="SVG · the moss moves if you wait" fetchpriority="high" />
     </section>
 
     <section class="desk" data-task="home" aria-label="Capabilities">

@@ -1,5 +1,10 @@
 # Verification record
 
+## Optional résumé comic, November 30, 2026
+
+- Home and About select the same artwork at build time. Adding `public/resumecomic.png` selects the static comic. An absent PNG selects the lagoon with its existing motion settings.
+- The desktop layout check now locates the hero figure independently of its filename. The source snapshot contains the lagoon fallback. Visual verification with the owner’s comic is pending.
+
 ## Chromium filter and keyboard repair, November 30, 2026
 
 - GitHub Actions run 46335524842 reported five passes, one flaky project-tab focus check and one failed filter check. The Stack locator matched the Role dropdown, the Stack dropdown and a project panel on all three attempts.

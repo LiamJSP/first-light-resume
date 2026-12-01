@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Window from '../components/Window.astro';
+import ProfileArtwork from '../components/ProfileArtwork.astro';
 import Still from '../components/Still.astro';
 import { site } from '../data/site';
 ---
@@ -27,9 +28,7 @@ import { site } from '../data/site';
       </Window>
     </div>
     <div class="col-5 drop-1" style="margin-block: 2rem 6rem">
-      <Window title="lagoon.svg" icon="sun" as="figure" contentClass="picture-body" status="SVG · dawn on still water">
-        <img src="/assets/background/vignette-lagoon.svg" data-motion-src="/assets/background/vignette-lagoon.svg" data-static-src="/assets/background/vignette-lagoon-static.svg" alt="A flat-colour lagoon at dawn, framed by palms and hanging moss." width="480" height="360" />
-      </Window>
+      <ProfileArtwork />
     </div>
   </main>
   <Still heading="Outside work" body="Gardening, retro games, audiobooks, and whatever piece of hardware has caught my interest lately." />

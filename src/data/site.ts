@@ -13,6 +13,7 @@ export const site = {
   primaryStack: 'PHP, JavaScript, Node.js, C#/.NET',
   focus: 'CMS development and API integrations',
   resumeUrl: '/resume.pdf',
+  resumeComicUrl: 'https://www.instagram.com/fieldexplores',
   timezone: 'America/Halifax',
   contentIsSample: false,
   updated: '2026-11-27',

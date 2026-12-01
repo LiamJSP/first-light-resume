@@ -72,10 +72,10 @@ test('desktop windows retain their intended spans and tiled labels', async ({ pa
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto('/');
 
-  const lagoon = page.locator('[data-window]').filter({ hasText: 'lagoon.svg' });
+  const artwork = page.locator('#home').getByRole('figure');
   const contact = page.locator('[data-window]').filter({ hasText: 'Get in touch' });
-  await expect(lagoon).toHaveCSS('margin-left', '0px');
-  expect((await lagoon.boundingBox())?.width).toBeGreaterThan(440);
+  await expect(artwork).toHaveCSS('margin-left', '0px');
+  expect((await artwork.boundingBox())?.width).toBeGreaterThan(440);
   expect((await contact.boundingBox())?.width).toBeGreaterThan(540);
 
   const firstTag = page.getByLabel('Technology').first().locator('li').first();
