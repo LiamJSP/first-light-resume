@@ -9,14 +9,14 @@ export const site = {
   description:
     'Liam Sherman Parris builds WordPress sites, connects enterprise sign-in and data feeds, and runs Red Clover Software Services on Nova Scotia’s South Shore.',
   lede:
-    'I build websites and the tools people use to run them. At Red Clover, I moved a live catalog into WooCommerce so staff could edit their own products. At OpenWater, I connected clients’ sign-in systems and brought their member records into the platform.',
+    'I build websites and the tools people use to run them. At Red Clover, I moved a live catalog into WooCommerce so staff could edit their own products. At OpenWater, I translated clients’ sign-in and data requirements into implementation tickets for the C# developer.',
   primaryStack: 'PHP, JavaScript, Node.js, C#/.NET',
   focus: 'CMS development and API integrations',
   resumeUrl: '/resume.pdf',
   resumeComicUrl: 'https://www.instagram.com/fieldexplores',
   timezone: 'America/Halifax',
   contentIsSample: false,
-  updated: '2026-11-27',
+  updated: '2026-12-01',
   social: {
     github: 'https://github.com/LiamJSP',
     stackoverflow: 'https://stackoverflow.com/users/13638368/liam-sherman-parris?tab=profile',
@@ -34,7 +34,7 @@ export const capabilities = [
   {
     title: 'Integrations',
     icon: 'big-backend',
-    body: 'I connect identity providers and data feeds, adapt C# integrations, and give client administrators tools to manage them.'
+    body: 'I map sign-in and data requirements with client teams and turn those rules into implementation tickets for developers.'
   },
   {
     title: 'Hosting and reliability',
@@ -64,9 +64,9 @@ export const experience = [
     title: 'Associate Integrations Consultant',
     company: 'OpenWater',
     years: 'October 2023–August 2025',
-    body: 'Alongside Red Clover, I configured SAML sign-in and API data feeds for professional associations, policy research institutes and federally funded research and development centers.',
+    body: 'Alongside Red Clover, I managed the technical work of onboarding associations and research organizations. I learned each client’s sign-in and data requirements, wrote implementation tickets and supported the developer who delivered the C# integrations.',
     highlights: [
-      'Adapted a C# dashboard template so client administrators could clear cached integration data and export reports.',
+      'Built one integration from OpenWater’s C# starter project and adapted a dashboard for clearing cached data and exporting reports.',
       'Built a browser extension that copied form fields through the integration editor’s existing controls using accessibility APIs.',
       'Managed a phased voting rollout with an assigned developer, documented a manual fallback for organizers and led the client retrospective.'
     ]

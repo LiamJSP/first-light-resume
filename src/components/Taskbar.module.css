@@ -26,9 +26,11 @@
 
 .progress span {
   display: block;
-  inline-size: calc(var(--page-progress, 0) * 100%);
+  inline-size: 100%;
   block-size: 100%;
   background: var(--sunrise-bar);
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 
 .go,

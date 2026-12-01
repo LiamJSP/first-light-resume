@@ -2,7 +2,7 @@
 title: WooCommerce catalog migration
 summary: I moved thousands of entries from a live WordPress catalog into WooCommerce so staff could maintain them in the standard product editor.
 role: Full-stack developer
-years: Recent work
+years: '2024'
 stack: [WordPress, WooCommerce, PHP, Python]
 featured: true
 order: 1

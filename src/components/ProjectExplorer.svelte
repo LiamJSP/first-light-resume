@@ -7,6 +7,7 @@
     title: string;
     summary: string;
     role: string;
+    roleFocus?: string;
     years: string;
     problem: string;
     stack: string[];
@@ -99,7 +100,10 @@
           onclick={() => choose(index)}
           onkeydown={(event) => onKeydown(event, index)}
         >
-          <strong>{project.title}</strong>
+          <span class={styles.projectName}>
+            <strong>{project.title}</strong>
+            {#if project.roleFocus}<small>{project.roleFocus}</small>{/if}
+          </span>
           <span>{project.role}</span>
           <span>{project.years}</span>
         </button>

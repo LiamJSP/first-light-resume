@@ -20,9 +20,12 @@
   background-image: url('/assets/patterns/dither-50.svg');
   background-size: 4px 4px;
   content: '';
-  opacity: calc(0.12 + var(--ground-light, 0) * 0.36);
+  opacity: 0.2;
   transform: translate(0.625rem, 0.625rem);
 }
+
+:global(body[data-ground='morning']) .window::after,
+:global(body[data-daylight]) .window::after { opacity: 0.42; }
 
 .bar {
   position: relative;

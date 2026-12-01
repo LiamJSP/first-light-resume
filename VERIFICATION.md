@@ -126,3 +126,9 @@ The published desktop page was reviewed from the opening quote band through cont
 The footer pond now fills the viewport width and reaches the document bottom beneath the fixed taskbar. A static crop of the pond replaces the small-screen divider, retaining a centered, legible caption without motion on narrow portrait screens. The quote band is shorter, the gaps between desktop windows are tighter, and the long pinned sunrise scene takes less scrolling. The printed résumé switches back to normal document flow.
 
 `npm run check` and `npm run build` pass with 16 generated pages. The site could not be served locally in this workspace, so the final CSS changes still need a desktop and portrait-mobile visual pass after deployment. Existing sample experience, skills, projects, and quotes require the site owner's real content before public recruiting use.
+
+## Review scrolling and case-study artwork
+
+In Chrome or Firefox, record a scroll from Selected Work through the sunrise and back at the same viewport size. Use the browser’s Performance panel to inspect frame times during the transition. Window measurements should appear after a resize, font load or panel resize. Ordinary scroll frames should update the progress bar and layer opacity without walking the page layout.
+
+Open the dealership case study and scroll to “More about my work.” Its text should be visible immediately, its cloud illustration should sit along the lower edge, and the Work tab should stay selected. On Home, Pause motion should stop the moving artwork while keeping the scene text readable.

@@ -2,7 +2,7 @@
 title: Dealership website launch recovery
 summary: I traced a retired site that kept reappearing after launch to a stale service worker. The dealership confirmed recovery on all known affected machines within days.
 role: Technical consultant
-years: Recent work
+years: '2023'
 stack: [JavaScript, Service workers, Browser developer tools]
 featured: true
 order: 4

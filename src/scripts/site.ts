@@ -1,11 +1,20 @@
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const still = document.querySelector<HTMLElement>('[data-still]');
+const cycleSky = Boolean(still || document.querySelector('[data-sky-cycle]'));
 const windows = [...document.querySelectorAll<HTMLElement>('[data-window]')];
-const sections = [...document.querySelectorAll<HTMLElement>('[data-task]')];
+const sections = [...document.querySelectorAll<HTMLElement>('body[data-home="true"] [data-task]')];
 const homeWork = document.querySelector<HTMLElement>('body[data-home="true"] #work');
+const progressBar = document.querySelector<HTMLElement>('[data-scroll-progress]');
+const sunriseLayer = document.querySelector<HTMLElement>('.ground__sunrise');
+const morningLayer = document.querySelector<HTMLElement>('.ground__morning');
+const stars = document.querySelector<HTMLElement>('.ground__stars');
+const taskbarGrass = document.querySelector<HTMLImageElement>('[data-taskbar-grass]');
 const motionAssets = [...document.querySelectorAll<HTMLImageElement>('[data-motion-src][data-static-src]')];
-let ticking = false;
+
+if (matchMedia('(update: slow)').matches || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2)) {
+  root.dataset.lowPower = 'true';
+}
 
 const skipLink = document.querySelector<HTMLAnchorElement>('.skip-link');
 const main = document.querySelector<HTMLElement>('main#main');
@@ -15,128 +24,221 @@ skipLink?.addEventListener('click', () => {
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
-function syncMotionAssets() {
-  const pauseAll = reduced.matches
+function syncAsset(asset: HTMLImageElement) {
+  const useStatic = reduced.matches
     || root.dataset.motion === 'off'
     || root.dataset.lowPower === 'true'
-    || document.hidden;
+    || document.hidden
+    || asset.dataset.visible === 'false'
+    || (asset === taskbarGrass && document.body.dataset.inStill === 'true');
 
-  for (const asset of motionAssets) {
-    const useStatic = pauseAll || asset.dataset.visible === 'false';
-    const source = useStatic ? asset.dataset.staticSrc : asset.dataset.motionSrc;
-    if (source && asset.getAttribute('src') !== source) asset.setAttribute('src', source);
-  }
+  const source = useStatic ? asset.dataset.staticSrc : asset.dataset.motionSrc;
+  if (source && asset.getAttribute('src') !== source) asset.setAttribute('src', source);
+}
+
+function syncMotionAssets() {
+  motionAssets.forEach(syncAsset);
 }
 
 if ('IntersectionObserver' in window) {
   const motionObserver = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      (entry.target as HTMLImageElement).dataset.visible = String(entry.isIntersecting);
+      const asset = entry.target as HTMLImageElement;
+      asset.dataset.visible = String(entry.isIntersecting);
+      syncAsset(asset);
     }
-    syncMotionAssets();
-  }, { rootMargin: '160px 0px' });
+  }, { rootMargin: '96px 0px' });
 
   for (const asset of motionAssets) {
-    asset.dataset.visible = 'true';
     motionObserver.observe(asset);
   }
 }
 
-function assessFrameRate() {
-  let samples = 0;
-  let slowFrames = 0;
-  let previous = performance.now();
+type Bounds = { node: HTMLElement; top: number; bottom: number };
 
-  const sample = (now: number) => {
-    const duration = now - previous;
-    previous = now;
-    if (duration < 250) {
-      samples += 1;
-      if (duration > 40) slowFrames += 1;
-    }
-    if (samples < 36) {
-      requestAnimationFrame(sample);
-    } else if (slowFrames >= 8) {
-      root.dataset.lowPower = 'true';
-      syncMotionAssets();
-    }
-  };
+let viewport = 1;
+let maxScroll = 1;
+let windowBounds: Bounds[] = [];
+let sectionBounds: Bounds[] = [];
+let sceneBounds: Bounds | undefined;
+let workBottom = 0;
+let layoutDirty = true;
+let framePending = false;
+let lastY = NaN;
+let lastProgress = -1;
+let activeWindow = windows.find((item) => item.dataset.active === 'true');
+let currentTask = '';
+let sampleUntil = 0;
+let previousFrame = 0;
+let slowFrames = 0;
 
-  requestAnimationFrame(sample);
+function boundsOf(node: HTMLElement, y: number): Bounds {
+  const rect = node.getBoundingClientRect();
+  return { node, top: rect.top + y, bottom: rect.bottom + y };
 }
 
-function paint() {
-  ticking = false;
-  const viewport = window.innerHeight;
-  const maxScroll = Math.max(1, root.scrollHeight - viewport);
-  const progress = clamp(window.scrollY / maxScroll);
-  root.style.setProperty('--page-progress', progress.toFixed(4));
+// Measure in document coordinates when layout changes. Scrolling only changes the viewport origin.
+function measureLayout(y: number) {
+  viewport = window.innerHeight;
+  maxScroll = Math.max(1, root.scrollHeight - viewport);
+  windowBounds = windows.map((node) => boundsOf(node, y));
+  sectionBounds = sections.map((node) => boundsOf(node, y));
+  sceneBounds = still ? boundsOf(still, y) : undefined;
+  workBottom = homeWork ? boundsOf(homeWork, y).bottom : 0;
+  layoutDirty = false;
+}
 
-  if (homeWork) {
-    const workBottom = homeWork.getBoundingClientRect().bottom;
-    root.style.setProperty('--night-stars', clamp((workBottom - viewport * 0.15) / (viewport * 0.7)).toFixed(3));
+function setOpacity(layer: HTMLElement | null, value: number, steps: number) {
+  if (!layer) return;
+  const step = Math.round(value * steps);
+  const opacity = String(step / steps);
+  if (layer.style.opacity === opacity) return;
+  layer.toggleAttribute('data-fading', step > 0 && step < steps);
+  layer.style.opacity = opacity;
+}
+
+function updateScenery(y: number, progress: number) {
+  const steps = root.dataset.lowPower === 'true' ? 40 : 100;
+  if (stars) {
+    const opacity = clamp((workBottom - y - viewport * 0.15) / (viewport * 0.7));
+    const hidden = Math.round(opacity * steps) === 0;
+    if (stars.hidden !== hidden) stars.hidden = hidden;
+    setOpacity(stars, opacity, steps);
   }
 
-  if (still) {
-    const rect = still.getBoundingClientRect();
-    const stillProgress = reduced.matches || root.dataset.motion === 'off'
-      ? 1
-      : clamp((viewport * 0.45 - rect.top) / Math.max(1, rect.height - viewport * 0.55));
-    root.style.setProperty('--still-progress', stillProgress.toFixed(4));
+  if (!cycleSky) return;
+  const paused = reduced.matches || root.dataset.motion === 'off';
+  // Case studies cross dawn halfway down the article. The longer scenes align dawn with the artwork.
+  let middle = 0.5;
+  if (still && sceneBounds) {
+    const height = sceneBounds.bottom - sceneBounds.top;
+    middle = (sceneBounds.top + height / 2 - viewport / 2) / maxScroll;
+    const position = paused ? 1 : clamp((y + viewport * 0.45 - sceneBounds.top) / Math.max(1, height - viewport * 0.55));
+    const sceneSteps = steps * 2;
+    const positionText = String(Math.round(position * sceneSteps) / sceneSteps);
+    if (still.style.getPropertyValue('--still-progress') !== positionText) {
+      still.style.setProperty('--still-progress', positionText);
+    }
 
-    const middle = (still.offsetTop + still.offsetHeight / 2 - viewport / 2) / maxScroll;
-    const sunrise = clamp(1 - Math.abs(progress - middle) / 0.34);
-    const morning = clamp((progress - middle) / 0.22);
-    root.style.setProperty('--ground-sunrise', (sunrise * (1 - morning)).toFixed(3));
-    root.style.setProperty('--ground-morning', morning.toFixed(3));
-    root.style.setProperty('--ground-light', morning.toFixed(3));
-    document.body.dataset.inStill = String(rect.top < viewport * 0.6 && rect.bottom > viewport * 0.75);
-  } else {
-    const pageGround = document.body.dataset.ground;
-    root.style.setProperty('--ground-sunrise', pageGround === 'sunrise' ? '1' : '0');
-    root.style.setProperty('--ground-morning', pageGround === 'morning' ? '1' : '0');
-    root.style.setProperty('--ground-light', pageGround === 'morning' ? '1' : '0.35');
-  }
-
-  let nearest: HTMLElement | undefined;
-  let distance = Infinity;
-  for (const item of windows) {
-    const bounds = item.getBoundingClientRect();
-    if (bounds.bottom < 0 || bounds.top > viewport) continue;
-    const nextDistance = Math.abs((bounds.top + bounds.bottom) / 2 - viewport * 0.45);
-    if (nextDistance < distance) {
-      distance = nextDistance;
-      nearest = item;
+    const inStill = sceneBounds.top < y + viewport * 0.6 && sceneBounds.bottom > y + viewport * 0.75;
+    if (inStill !== (document.body.dataset.inStill === 'true')) {
+      document.body.dataset.inStill = String(inStill);
+      if (taskbarGrass) syncAsset(taskbarGrass);
     }
   }
-  for (const item of windows) {
-    if (item === nearest) item.dataset.active = 'true';
-    else delete item.dataset.active;
-  }
 
+  const sunrise = paused ? Number(document.body.dataset.ground === 'sunrise') : clamp(1 - Math.abs(progress - middle) / 0.34);
+  const morning = paused ? Number(document.body.dataset.ground === 'morning') : clamp((progress - middle) / 0.22);
+  setOpacity(sunriseLayer, sunrise * (1 - morning), steps);
+  setOpacity(morningLayer, morning, steps);
+  document.body.toggleAttribute('data-daylight', morning >= 0.5);
+}
+
+function updateActiveWindow(y: number) {
+  let nearest: HTMLElement | undefined;
+  let distance = Infinity;
+  const center = y + viewport * 0.45;
+  for (const { node, top, bottom } of windowBounds) {
+    if (bottom < y || top > y + viewport) continue;
+    const nextDistance = Math.abs((top + bottom) / 2 - center);
+    if (nextDistance < distance) {
+      distance = nextDistance;
+      nearest = node;
+    }
+  }
+  if (nearest === activeWindow) return;
+  if (activeWindow) delete activeWindow.dataset.active;
+  if (nearest) nearest.dataset.active = 'true';
+  activeWindow = nearest;
+}
+
+function updateSection(y: number) {
+  if (!sectionBounds.length) return;
   let active = document.body.dataset.section || 'home';
-  for (const section of sections) {
-    if (section.getBoundingClientRect().top <= viewport * 0.5) active = section.dataset.task || active;
+  for (const { node, top } of sectionBounds) {
+    if (top <= y + viewport * 0.5) active = node.dataset.task || active;
   }
-  window.dispatchEvent(new CustomEvent('firstlight:section', { detail: active }));
+  if (active !== currentTask) window.dispatchEvent(new CustomEvent('firstlight:section', { detail: active }));
+}
 
+// Sample animation frames during a scroll gesture, including the frames between wheel events.
+function sampleScrolling(now: number) {
+  if (now > sampleUntil || root.dataset.lowPower === 'true' || reduced.matches || root.dataset.motion === 'off') {
+    previousFrame = 0;
+    slowFrames = 0;
+    return;
+  }
+  if (previousFrame) slowFrames = now - previousFrame > 42 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+  previousFrame = now;
+  if (slowFrames >= 5) {
+    root.dataset.lowPower = 'true';
+    syncMotionAssets();
+    lastY = NaN;
+    return;
+  }
+  requestPaint();
+}
+
+function paint(now: number) {
+  framePending = false;
+  if (document.hidden) return;
+  const y = window.scrollY;
+  const remeasured = layoutDirty;
+  if (remeasured) measureLayout(y);
+  sampleScrolling(now);
+  if (!remeasured && y === lastY) return;
+  lastY = y;
+
+  const progress = clamp(y / maxScroll);
+  const progressStep = Math.round(progress * 2000);
+  if (progressBar && progressStep !== lastProgress) {
+    progressBar.style.transform = `scaleX(${progressStep / 2000})`;
+    lastProgress = progressStep;
+  }
+  updateScenery(y, progress);
+  updateActiveWindow(y);
+  updateSection(y);
 }
 
 function requestPaint() {
-  if (!ticking) {
-    ticking = true;
-    requestAnimationFrame(paint);
-  }
+  if (framePending || document.hidden) return;
+  framePending = true;
+  requestAnimationFrame(paint);
 }
 
-addEventListener('scroll', requestPaint, { passive: true });
-addEventListener('resize', requestPaint, { passive: true });
-document.addEventListener('visibilitychange', () => {
-  document.documentElement.dataset.hidden = String(document.hidden);
+function invalidateLayout() {
+  layoutDirty = true;
+  requestPaint();
+}
+
+addEventListener('scroll', () => {
+  sampleUntil = performance.now() + 160;
+  requestPaint();
+}, { passive: true });
+addEventListener('resize', invalidateLayout, { passive: true });
+addEventListener('pageshow', invalidateLayout);
+document.fonts.ready.then(invalidateLayout);
+if ('ResizeObserver' in window) {
+  const observer = new ResizeObserver(invalidateLayout);
+  const containers = document.querySelectorAll<HTMLElement>('main, .desk, .page-grid');
+  const observed = new Set<HTMLElement>([document.body, ...containers, ...windows, ...sections]);
+  if (still) observed.add(still);
+  for (const node of observed) observer.observe(node);
+}
+
+function updateMotionEffects() {
   syncMotionAssets();
+  invalidateLayout();
+}
+
+document.addEventListener('visibilitychange', () => {
+  root.dataset.hidden = String(document.hidden);
+  previousFrame = 0;
+  sampleUntil = 0;
+  updateMotionEffects();
 });
-window.addEventListener('firstlight:motion', syncMotionAssets);
-reduced.addEventListener('change', syncMotionAssets);
+window.addEventListener('firstlight:motion', updateMotionEffects);
+reduced.addEventListener('change', updateMotionEffects);
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-rollup]')) {
   const win = button.closest<HTMLElement>('[data-window]');
@@ -147,7 +249,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-rollup]
     win.dataset.rolled = String(rolled);
     button.setAttribute('aria-expanded', String(!rolled));
     button.setAttribute('aria-label', `${rolled ? 'Roll down' : 'Roll up'} ${bar.textContent?.trim() || 'window'}`);
-    setTimeout(requestPaint, 230);
+    setTimeout(invalidateLayout, 230);
   };
   button.addEventListener('click', roll);
   bar.addEventListener('dblclick', (event) => {
@@ -274,7 +376,6 @@ if (commandDialog && commandInput) {
 }
 
 const taskLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-task-link]')];
-let currentTask = '';
 window.addEventListener('firstlight:section', (event) => {
   const active = (event as CustomEvent<string>).detail;
   if (active === currentTask) return;
@@ -315,9 +416,6 @@ motionToggle?.addEventListener('click', () => {
   }));
 });
 updateMotion();
-syncMotionAssets();
-assessFrameRate();
-requestPaint();
 
 if (location.pathname.startsWith('/resume') && new URLSearchParams(location.search).get('print') === '1') {
   addEventListener('load', () => setTimeout(() => window.print(), 250), { once: true });

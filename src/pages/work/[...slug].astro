@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Window from '../../components/Window.astro';
-import Still from '../../components/Still.astro';
+import { site } from '../../data/site';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -13,7 +13,7 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 ---
 
-<BaseLayout title={project.data.title} description={project.data.problem} ground="morning" section="work" article>
+<BaseLayout title={project.data.title} description={project.data.problem} ground="predawn" section="work" article>
   <main id="main" class="page-grid" tabindex="-1">
     <header class="page-intro">
       <p class="eyebrow">Project · {project.data.years}</p>
@@ -44,5 +44,43 @@ const { Content } = await render(project);
       <span slot="status"><a href="/work/">Back to work</a></span>
     </Window>
   </section>
-  <Still quiet heading="More about my work" body="I build websites and software through Red Clover Software, and work on homebrew projects in my spare time." />
+  <aside id="still" class="work-outro" data-sky-cycle aria-labelledby="more-work-heading">
+    <div class="work-outro__copy">
+      <h2 id="more-work-heading">More about my work</h2>
+      <p>I build websites and software through <a href={site.social.business}>Red Clover Software</a> and work on homebrew projects in my spare time.</p>
+    </div>
+  </aside>
 </BaseLayout>
+
+<style>
+  .work-outro {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(2rem, 5vw, 4.25rem) var(--gutter);
+    color: var(--glow);
+    background: linear-gradient(115deg, var(--night) 18%, #323650 68%, #51455e);
+    border-block: 1px solid var(--slate);
+  }
+
+  .work-outro::before {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0 auto;
+    inline-size: min(52rem, 75%);
+    aspect-ratio: 16 / 3;
+    background: url('/assets/background/cloud-bands.svg') right bottom / contain no-repeat;
+    content: '';
+    opacity: 0.36;
+    pointer-events: none;
+  }
+
+  .work-outro__copy { max-inline-size: var(--content-max); margin-inline: auto; }
+  .work-outro h2 { margin: 0; font: 400 clamp(2rem, 4vw, 3.4rem)/1.08 var(--serif-font); }
+  .work-outro p { max-inline-size: 47ch; margin: 0.8rem 0 0; }
+  .work-outro a { color: var(--first-light); text-underline-offset: 0.18em; }
+  .work-outro a:focus-visible { outline-color: var(--glow); }
+
+  @media print {
+    .work-outro { display: none; }
+  }
+</style>

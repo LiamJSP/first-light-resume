@@ -12,13 +12,15 @@ Project entries live in `src/content/projects/`. Mark a project as `featured` to
 
 Project notes live in `src/content/writing/`. Keep the original publication date when revising a note and set `updatedDate` for the revision.
 
+Set an optional `roleFocus` on a case study when the responsibilities need context beyond the formal job title. It appears under the project name in Selected Work.
+
 ## Contact and profiles
 
 Contact actions use the Outlook address in `src/data/site.ts`. Developer profiles are rendered by `src/components/ProfileBadges.astro`.
 
 ## Home and About artwork
 
-Place the comic at `public/resumecomic.png`. On Home and About, clicking the image opens the address in `site.resumeComicUrl` in `src/data/site.ts`. Change that one value to switch destinations, or set it to `''` to turn off the image link. The separate “View full-size comic” link opens the PNG.
+The Gator Days window uses `public/resumecomic.png`. On Home and About, clicking the image opens the address in `site.resumeComicUrl` in `src/data/site.ts`. Change that one value to switch destinations, or set it to `''` to turn off the image link. The separate “You need this comic in your life” link opens the PNG.
 
 Push the change to `main` to publish it through the existing release workflow. Removing the PNG restores the lagoon at the next build. The comic’s alt text lives in `src/components/ProfileArtwork.astro`.
 

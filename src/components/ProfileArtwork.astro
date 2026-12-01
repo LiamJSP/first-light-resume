@@ -18,7 +18,7 @@ const Frame = comicUrl ? 'a' : 'div';
 const destination = comicUrl.replace(/^https?:\/\/(?:www\.)?/i, '');
 ---
 
-<Window title={hasComic ? 'resumecomic.png' : 'lagoon.svg'} icon="sun" as="figure" class={className} contentClass="picture-body">
+<Window title={hasComic ? 'Gator Days' : 'lagoon.svg'} icon="sun" as="figure" class={className} contentClass="picture-body">
   <Frame
     class="artwork-frame"
     href={comicUrl || undefined}
@@ -34,5 +34,5 @@ const destination = comicUrl.replace(/^https?:\/\/(?:www\.)?/i, '');
       fetchpriority={fetchpriority}
     />
   </Frame>
-  <span slot="status">{hasComic ? <a href={comic}>View full-size comic</a> : lagoonCaption}</span>
+  <span slot="status">{hasComic ? <a href={comic} title="Open the full-size Gator Days comic">You need this comic in your life</a> : lagoonCaption}</span>
 </Window>

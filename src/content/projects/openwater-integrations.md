@@ -1,30 +1,33 @@
 ---
 title: OpenWater systems onboarding
-summary: I connected client sign-in and member data to OpenWater and adapted a dashboard so administrators could maintain their integration after launch.
+summary: I handled technical project management for client integrations. I worked out each client’s sign-in and data requirements, wrote the implementation tickets and supported the C# developer. I built one integration myself from OpenWater’s starter project.
 role: Associate Integrations Consultant
+roleFocus: Technical project management
 years: 2023–2025
 stack: [SAML, REST APIs, "C#", ".NET 8"]
 featured: true
 order: 3
-problem: Clients needed to use their own identity providers and bring current records from external systems into OpenWater.
+problem: Each client had its own identity provider, membership records and rules for keeping data current. The developer needed to know how those systems should behave together.
 results:
-  - label: Identity
-    value: SAML single sign-on
-  - label: Data
-    value: Client-specific caching
-  - label: Handoff
-    value: Self-service exports
+  - label: Discovery
+    value: Sign-in and membership rules
+  - label: Delivery
+    value: Implementation tickets and developer support
+  - label: Hands-on work
+    value: One C# integration
 draftContent: false
 ---
 
-## Connecting client systems
+## Turning client rules into tickets
 
-After initial platform onboarding, I worked with each client’s technical team on sign-in and data feeds. I configured SAML so people could sign in with their existing accounts and connected APIs to bring records such as association memberships into OpenWater.
+I worked with each client’s technical team to understand who could sign in, where member records came from and how long OpenWater could cache them. I translated those answers into tickets covering SAML sign-in, REST data feeds and the controls administrators needed after launch.
 
-## Giving administrators control
+The assigned developer wrote the C# for most integrations. I stayed involved during implementation, taking open questions back to the client and clarifying the tickets as we learned more about their systems.
 
-Clients had different requirements for how long their records could stay cached. I adapted C#/.NET 8 reference integrations to match those rules. For one integration, I tailored an existing dashboard template so client staff could clear cached data or export a report without opening a support ticket.
+## Implementing one integration
 
-## Working in the integration editor
+For one client, I took the company starter project and implemented the integration myself in C# and .NET. My hands-on work also included adapting a dashboard so administrators could clear cached records and export reports.
+
+## Improving the integration editor
 
 Editors sometimes needed to copy fields from a large integration form to a new one. I built a browser extension that used accessibility APIs to perform those actions through the editor’s existing controls.
