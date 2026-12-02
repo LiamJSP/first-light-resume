@@ -54,6 +54,7 @@ const commandItems = [
   { label: 'Résumé details', kind: 'Page', href: '/resume/', icon: 'resume' },
   { label: 'Writing', kind: 'Page', href: '/writing/', icon: 'writing' },
   { label: 'About', kind: 'Page', href: '/about/', icon: 'about' },
+  { label: 'Location in Nova Scotia', kind: 'Section', href: '/#location', icon: 'pin' },
   { label: 'Contact', kind: 'Action', href: `mailto:${site.email}`, icon: 'contact' },
   ...projects.map((entry) => ({ label: entry.data.title, kind: 'Project', href: `/work/${entry.id}/`, icon: 'layout' })),
   ...writing.map((entry) => ({ label: entry.data.title, kind: 'Note', href: `/writing/${entry.id}/`, icon: 'writing' })),
