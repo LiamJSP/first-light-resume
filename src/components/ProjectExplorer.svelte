@@ -71,6 +71,28 @@
   <span>{project.years ?? '—'}</span>
 {/snippet}
 
+{#snippet projectDetails(project: Project)}
+  <h3>{project.title}</h3>
+  <p class={styles.summary}>{project.summary}</p>
+  <p>{project.problem}</p>
+  {#if project.results.length}
+    <dl class={styles.results}>
+      {#each project.results as result}
+        <div><dt>{result.label}</dt><dd>{result.value}</dd></div>
+      {/each}
+    </dl>
+  {/if}
+  <ul class={styles.tags} aria-label="Technology">
+    {#each project.stack as item}<li>{item}</li>{/each}
+  </ul>
+  <div class="button-row">
+    <a class="text-link" href={`/work/${project.id}/`}>Read case study<span class="visually-hidden"> · {project.title}</span></a>
+    {#each project.links as link}
+      <a class="button" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<img src="/assets/ui/icons-24/external.svg" alt="" width="20" height="20" /></a>
+    {/each}
+  </div>
+{/snippet}
+
 <div class={styles.explorer}>
   <div class={styles.listPane}>
     <div class={styles.filters} role="group" aria-label="Filter projects">
@@ -125,33 +147,19 @@
 
   <div class={styles.detailPane} aria-live="polite">
     {#each visibleProjects as project}
-      <div
-        id={`project-panel-${project.id}`}
-        role={ready ? 'tabpanel' : undefined}
-        aria-labelledby={ready ? `project-tab-${project.id}` : undefined}
-        hidden={activeId !== project.id}
-        tabindex={ready ? 0 : undefined}
-      >
-        <h3>{project.title}</h3>
-        <p class={styles.summary}>{project.summary}</p>
-        <p>{project.problem}</p>
-        {#if project.results.length}
-          <dl class={styles.results}>
-            {#each project.results as result}
-              <div><dt>{result.label}</dt><dd>{result.value}</dd></div>
-            {/each}
-          </dl>
-        {/if}
-        <ul class={styles.tags} aria-label="Technology">
-          {#each project.stack as item}<li>{item}</li>{/each}
-        </ul>
-        <div class="button-row">
-          <a class="text-link" href={`/work/${project.id}/`}>Read case study<span class="visually-hidden"> · {project.title}</span></a>
-          {#each project.links as link}
-            <a class="button" href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<img src="/assets/ui/icons-24/external.svg" alt="" width="20" height="20" /></a>
-          {/each}
+      {#if ready}
+        <div
+          id={`project-panel-${project.id}`}
+          role="tabpanel"
+          aria-labelledby={`project-tab-${project.id}`}
+          hidden={activeId !== project.id}
+          tabindex="0"
+        >
+          {@render projectDetails(project)}
         </div>
-      </div>
+      {:else if activeId === project.id}
+        {@render projectDetails(project)}
+      {/if}
     {:else}
       <p>Choose a broader role or stack filter.</p>
     {/each}

@@ -15,7 +15,7 @@ const projects = defineCollection({
     order: z.number().int(),
     problem: z.string(),
     results: z.array(z.object({ label: z.string(), value: z.string() })),
-    links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+    links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
     draftContent: z.boolean().default(true)
   })
 });
