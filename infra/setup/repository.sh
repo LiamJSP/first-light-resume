@@ -31,7 +31,7 @@ same_github_name() (
 
 prepare_repository() {
   local remote_name='' origin_url='' push_url fetch_from inferred id existing repo_json author email branches base remote_commit='' branch changes
-  local -a paths=(.github .gitattributes .gitignore .nvmrc astro.config.mjs svelte.config.js svgo.config.mjs tsconfig.json package.json package-lock.json playwright.config.ts lighthouserc.json CONTENT.md DEPLOYMENT.md README.md SEO-AUDIT.md VERIFICATION.md setup.sh src public infra scripts tests)
+  local -a paths=(.github .gitignore .nvmrc astro.config.mjs svelte.config.js svgo.config.mjs tsconfig.json package.json package-lock.json playwright.config.ts lighthouserc.json CONTENT.md DEPLOYMENT.md README.md SEO-AUDIT.md VERIFICATION.md setup.sh src public infra scripts tests)
   # An unpacked folder can live inside another checkout. Give the site its own root.
   if [[ ! -e .git ]]; then git init --initial-branch=main .; fi
   [[ "$(git rev-parse --show-toplevel)" -ef "$ROOT" ]] || fail 'Run setup in the résumé project root.'
@@ -95,6 +95,9 @@ prepare_repository() {
       # Compare against the remote without touching the worktree or the real index.
       GIT_INDEX_FILE="$setup_tmp/import-index" git read-tree "$remote_commit"
       GIT_INDEX_FILE="$setup_tmp/import-index" git add --ignore-removal -- "${paths[@]}"
+      if [[ -f .gitattributes ]]; then
+        GIT_INDEX_FILE="$setup_tmp/import-index" git add -- .gitattributes
+      fi
       changes=$(GIT_INDEX_FILE="$setup_tmp/import-index" git diff --cached --name-only --diff-filter=MT "$remote_commit")
       if [[ -n "$changes" ]]; then
         printf 'The local ZIP would replace these files in %s:\n%s\n' "$target" "$changes" >&2
@@ -122,6 +125,10 @@ prepare_repository() {
   email=$(git config --get user.email || true)
   if [[ -z "$author" ]]; then git config --local user.name "$(jq -r '.name // .login' <<< "$github_user")"; fi
   if [[ -z "$email" ]]; then git config --local user.email "$(jq -r .id <<< "$github_user")+$login@users.noreply.github.com"; fi
+  # Git rejects an optional path that is absent from both the worktree and index.
+  if [[ -f .gitattributes ]] || git ls-files --error-unmatch -- .gitattributes >/dev/null 2>&1; then
+    paths+=(.gitattributes)
+  fi
   git add -- "${paths[@]}"
   if ! git diff --cached --quiet -- "${paths[@]}"; then
     # Path-limited commit keeps unrelated staged files out of the release.

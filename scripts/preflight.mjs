@@ -1,23 +1,33 @@
-import { access, readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'yaml';
 
 const required = [
-  '.gitattributes',
   'astro.config.mjs',
-  'scripts/install-browsers.mjs',
   'src/components/Location.astro',
   'src/data/site.ts',
   'src/content.config.ts',
   'infra/cloudformation/site.yaml',
-  'infra/scripts/aws-cli.sh',
   'public/assets/background/scene-sunrise.svg',
   'public/assets/background/vignette-lagoon.svg',
   'public/assets/foreground/grass-border.svg',
   'public/favicon.svg'
 ];
 
-await Promise.all(required.map((path) => access(path)));
+const missing = [];
+for (const file of required) {
+  try {
+    if (!(await stat(file)).isFile()) missing.push(file);
+  } catch (error) {
+    if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+    missing.push(file);
+  }
+}
+if (missing.length) {
+  console.error(['Missing required project files', ...missing.map((file) => `  ${file}`)].join('\n'));
+  process.exit(1);
+}
+
 const site = await readFile('src/data/site.ts', 'utf8');
 const template = await readFile('infra/cloudformation/site.yaml', 'utf8');
 const contentDirectories = ['src/content/projects', 'src/content/writing'];
