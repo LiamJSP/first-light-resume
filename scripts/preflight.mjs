@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'yaml';
@@ -14,6 +15,31 @@ const required = [
   'public/favicon.svg'
 ];
 
+// Git is optional. Consult the local commit only when a required file is missing.
+function describeCheckout(files) {
+  const git = (...args) => spawnSync('git', args, { encoding: 'utf8' });
+  const head = git('rev-parse', '--verify', 'HEAD');
+  if (head.status !== 0) return;
+  const commit = head.stdout.trim();
+  console.error(`Checked out Git commit ${commit}`);
+  const tree = git('ls-tree', '-rtz', '--name-only', commit);
+  if (tree.status !== 0) return;
+  const paths = tree.stdout.split('\0').filter(Boolean);
+  for (const file of files) {
+    if (paths.includes(file)) {
+      console.error(`  Git contains ${file}. Check its type and any symlink target in the working tree.`);
+      continue;
+    }
+    console.error(`  No entry for ${file} in this commit.`);
+    const basename = path.posix.basename(file).toLowerCase();
+    for (const candidate of paths) {
+      if (path.posix.basename(candidate).toLowerCase() === basename) {
+        console.error(`    Found ${JSON.stringify(candidate)} in the commit.`);
+      }
+    }
+  }
+}
+
 const missing = [];
 for (const file of required) {
   try {
@@ -25,6 +51,7 @@ for (const file of required) {
 }
 if (missing.length) {
   console.error(['Missing required project files', ...missing.map((file) => `  ${file}`)].join('\n'));
+  describeCheckout(missing);
   process.exit(1);
 }
 

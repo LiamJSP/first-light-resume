@@ -8,6 +8,18 @@ A pull request runs the same build and Chromium suite used for production. On a 
 | `npm run check` | Astro diagnostics and Svelte compiler warnings |
 | `npm run build` | Generates `dist/`, then checks local destinations, canonical URLs, sitemap coverage, structured data and image dimensions. The limits are 8 MiB of output and 300 KiB of JavaScript. |
 
+## When Actions reports a missing file
+
+On failure, preflight prints the checked-out Git commit when available. It also reports whether the commit contains the exact path and flags a matching filename under different capitalization or in another directory.
+
+For example, to check the homepage's Location component from anywhere in your checkout, replace `RUN_SHA` with the failing commit from the Actions log. Fetch the branch first if that commit is missing locally.
+
+```sh
+git ls-tree --full-tree RUN_SHA -- src/components/Location.astro
+```
+
+An empty result means that exact path is absent from the commit. If the file exists only on disk, stage it, commit it and push the branch used by the workflow. Open the run for the new commit. Re-running the old job uses the original revision.
+
 ## Browser checks
 
 Build the site first. Playwright starts its own preview server. On a supported Linux distribution use `npx playwright install --with-deps chromium` for Chromium and its system libraries. On macOS or Windows use `npx playwright install chromium`. Then run the same browser project as CI.

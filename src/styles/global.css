@@ -337,14 +337,26 @@
   .profile-badge:is(:hover, :focus-visible) { translate: 0 -2px; box-shadow: 0 5px 0 rgb(7 32 31 / 22%); }
   .profile-badge:active { translate: 0 0; box-shadow: 0 1px 0 rgb(7 32 31 / 22%); }
 
-  .picture-body { padding: 0 !important; }
+  .picture-body { position: relative; padding: 0 !important; }
   .artwork-frame { display: block; color: var(--ink); background: var(--face); }
   .artwork-frame:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .artwork-frame img { inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--lagoon-deep); }
-  .artwork-credit { display: block; padding: 0.4rem 0.8rem; }
-  .comic-description { padding: 0.65rem 1rem; }
-  .comic-description summary { width: fit-content; font-weight: 700; cursor: pointer; }
-  .comic-description ol { margin-block: 0.6rem 0; padding-inline-start: 1.5rem; }
+  .comic-description summary {
+    position: absolute;
+    inset-block-start: 0.4rem;
+    inset-inline-end: 0.4rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border: 1px solid var(--ink);
+    background: var(--face);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .comic-description summary::-webkit-details-marker { display: none; }
+  .comic-description[open] summary { box-shadow: inset 1px 1px 0 var(--face-low); }
+  .comic-description ol { margin: 0; padding: 0.75rem 1rem 0.75rem 2.5rem; }
   .comic-description li + li { margin-block-start: 0.45rem; }
 
   .flora-edge {

@@ -35,6 +35,6 @@ Every project appears in the work browser on Home, sorted by `order`. Give a new
 
 ## Artwork
 
-*Gator Days* is credited to @FieldExplores. The Home and About windows share [the artwork component](./src/components/ProfileArtwork.astro). The image and its artist credit open `site.resumeComicUrl`. An empty value turns that link off. A separate link opens the original [PNG](./public/resumecomic.png). When replacing the artwork, update its credit, short alternative, panel description and dimensions. Removing the PNG selects the illustrated lagoon at the next build.
+*Gator Days* is credited to @FieldExplores. The Home and About windows share [the artwork component](./src/components/ProfileArtwork.astro). The footer credit links to the artist’s Instagram using `site.resumeComicUrl`. An empty value leaves the credit as plain text. Select the image to open the original [PNG](./public/resumecomic.png), or use the description button in the upper corner to read the four panels as text. When replacing the artwork, update its credit, short alternative, panel description and dimensions. Removing the PNG selects the illustrated lagoon at the next build.
 
 The [Location window](./src/components/Location.astro) shows the South Shore introduction. When the original Bluenose II photograph is present at `src/assets/bluenose.webp`, Astro also generates responsive display sizes and links to the full-size image.
