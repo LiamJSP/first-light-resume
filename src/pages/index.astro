@@ -23,7 +23,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
   <main id="main" tabindex="-1">
     <section id="home" class="desk desk--hero" data-task="home" aria-label="Introduction">
       <p class="dateline" data-dateline>First light, wherever you are</p>
-      <Window title="Welcome" titleTag="span" icon="home" class="col-7" active status="Projects · experience · notes">
+      <Window id="welcome" title="Welcome" titleTag="span" icon="home" class="col-7" active status="Projects · experience · notes">
         <h1 class="name">{site.name}</h1>
         <p class="role">{site.role}</p>
         <p class="lede">{site.lede}</p>
@@ -47,7 +47,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
     </section>
 
     <section class="desk" data-task="home" aria-label="Capabilities">
-      <Window title="What I do" icon="wrench" class="col-10 offset-1" status="Websites, software, and project work">
+      <Window id="capabilities-window" title="What I do" icon="wrench" class="col-10 offset-1" status="Websites, software, and project work">
         <img slot="decoration" class="flora-edge flora-edge--top" src="/assets/foreground/grass-tuft-short.svg" data-motion-src="/assets/foreground/grass-tuft-short.svg" data-static-src="/assets/foreground/grass-tuft-short-static.svg" alt="" width="260" height="130" loading="lazy" />
         <ul class="shelf">
           {capabilities.map((item) => (
@@ -62,7 +62,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
     </section>
 
     <section class="desk" data-task="home" aria-label="Why hire me?">
-      <Window title="Why hire me?" icon="about" class="col-10 offset-1">
+      <Window id="why-hire-me" title="Why hire me?" icon="about" class="col-10 offset-1">
         <div class="prose">
           <p>When a dealership launched its new website, returning visitors kept seeing the retired one. I worked with its IT team to reproduce the problem on an affected browser and traced it to a stale service worker. I wrote a removal script for the developers. Within days, the dealership confirmed that every machine it knew was affected had recovered.</p>
           <p><a href="/work/dealership-launch-recovery/">Read the launch recovery case study</a></p>
@@ -71,7 +71,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
     </section>
 
     <section id="work" class="desk" data-task="work" aria-label="Work browser" tabindex="-1">
-      <Window title="Work browser" icon="work" class="col-12" status={`${projects.length} projects`}>
+      <Window id="work-browser" title="Work browser" icon="work" class="col-12" status={`${projects.length} projects`}>
         <ProjectExplorer client:visible projects={explorerProjects} />
       </Window>
     </section>
@@ -79,7 +79,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
     <Still />
 
     <section id="resume" class="desk" data-task="resume" aria-label="Experience and toolbox">
-      <Window title="Experience" icon="resume" class="col-7" status="Development and consulting experience">
+      <Window id="experience" title="Experience" icon="resume" class="col-7" status="Development and consulting experience">
         <ol class="timeline">
           {experience.map((item) => (
             <li>
@@ -96,13 +96,13 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
         </div>
       </Window>
 
-      <Window title="Toolbox" icon="wrench" class="col-5 drop-1" status="Tools and skills I use">
+      <Window id="toolbox" title="Toolbox" icon="wrench" class="col-5 drop-1" status="Tools and skills I use">
         <Toolbox client:visible groups={toolbox} />
       </Window>
     </section>
 
     <section id="writing" class="desk" data-task="writing" aria-label="Project notes">
-      <Window title="Project notes" icon="writing" class="col-9 offset-1">
+      <Window id="project-notes" title="Project notes" icon="writing" class="col-9 offset-1">
         <ol class="posts">
           {writing.map((entry) => (
             <li class="post-row">
@@ -121,7 +121,7 @@ const explorerProjects = projects.map((entry) => ({ id: entry.id, ...entry.data 
     <Location />
 
     <section id="contact" class="desk" data-task="contact" aria-label="Contact">
-      <Window title="Get in touch" icon="contact" class="col-6 center-6" status="Email is the best way to reach me">
+      <Window id="contact-window" title="Get in touch" icon="contact" class="col-6 center-6" status="Email is the best way to reach me">
         <img slot="decoration" class="flora-edge flora-edge--reeds" src="/assets/foreground/reeds.svg" data-motion-src="/assets/foreground/reeds.svg" data-static-src="/assets/foreground/reeds-static.svg" alt="" width="200" height="240" loading="lazy" />
         <div class="contact-card">
           <p>Have a fully remote role or a client project in mind? Send me a note about the team and the work.</p>

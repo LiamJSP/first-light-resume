@@ -15,10 +15,9 @@ const lagoon = '/assets/background/vignette-lagoon.svg';
 const hasComic = statSync('public/resumecomic.png', { throwIfNoEntry: false })?.isFile();
 const comicUrl = hasComic ? site.resumeComicUrl.trim() : '';
 const Frame = comicUrl ? 'a' : 'div';
-const destination = comicUrl.replace(/^https?:\/\/(?:www\.)?/i, '');
 ---
 
-<Window title={hasComic ? 'Gator Days' : 'lagoon.svg'} icon="sun" as="figure" class={className} contentClass="picture-body">
+<Window id="profile-artwork" title={hasComic ? 'Gator Days' : 'lagoon.svg'} icon="sun" as="figure" class={className} contentClass="picture-body">
   <Frame
     class="artwork-frame"
     href={comicUrl || undefined}
@@ -27,12 +26,23 @@ const destination = comicUrl.replace(/^https?:\/\/(?:www\.)?/i, '');
       src={hasComic ? comic : lagoon}
       data-motion-src={hasComic ? undefined : lagoon}
       data-static-src={hasComic ? undefined : '/assets/background/vignette-lagoon-static.svg'}
-      alt={hasComic ? 'A coworker tells a gator looking up a computer fix that he could do it himself. The gator agrees. After a long pause, the coworker offers to get coffee.' : 'A flat-colour lagoon at dawn, framed by palms and hanging moss.'}
+      alt={hasComic ? 'Gator Days, a four-panel comic.' : 'A flat-colour lagoon at dawn, framed by palms and hanging moss.'}
       width={hasComic ? 1080 : 480}
       height={hasComic ? 1080 : 360}
       fetchpriority={fetchpriority}
     />
-    {comicUrl && <span class="visually-hidden">Visit {destination}</span>}
+    {hasComic && <span class="artwork-credit">{comicUrl ? 'Artist profile for FieldExplores' : 'Art by FieldExplores'}</span>}
   </Frame>
-  <span slot="status" class="grow">{hasComic ? <a href={comic}>CREDIT: FieldExplores - You need this comic in your life</a> : lagoonCaption}</span>
+  {hasComic && (
+    <details class="comic-description">
+      <summary>Read the comic description</summary>
+      <ol>
+        <li>A computer shows a connection error. A gator in glasses checks a phone and warns a coworker that the repair could take a while.</li>
+        <li>The coworker spots the phone and says they could have looked up the fix themselves. The gator invites the coworker to take over.</li>
+        <li>The two look at each other in silence.</li>
+        <li>The coworker announces a coffee break and offers to bring something back. The gator declines.</li>
+      </ol>
+    </details>
+  )}
+  <span slot="status" class="grow">{hasComic ? <a href={comic}>View full-size comic (PNG)</a> : lagoonCaption}</span>
 </Window>

@@ -1,11 +1,16 @@
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let savedMotion: string | null = null;
+try { savedMotion = localStorage.getItem('first-light-motion'); } catch { /* Use the system setting. */ }
+const shouldPauseMotion = () => savedMotion === 'off' || (savedMotion !== 'on' && reduced.matches);
+let motionPaused = shouldPauseMotion();
 const still = document.querySelector<HTMLElement>('[data-still]');
 const cycleSky = Boolean(still || document.querySelector('[data-sky-cycle]'));
 const windows = [...document.querySelectorAll<HTMLElement>('[data-window]')];
 const sections = [...document.querySelectorAll<HTMLElement>('body[data-home="true"] [data-task]')];
 const homeWork = document.querySelector<HTMLElement>('body[data-home="true"] #work');
 const progressBar = document.querySelector<HTMLElement>('[data-scroll-progress]');
+const taskbar = document.querySelector<HTMLElement>('[data-taskbar]');
 const sunriseLayer = document.querySelector<HTMLElement>('.ground__sunrise');
 const morningLayer = document.querySelector<HTMLElement>('.ground__morning');
 const stars = document.querySelector<HTMLElement>('.ground__stars');
@@ -25,8 +30,7 @@ skipLink?.addEventListener('click', () => {
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
 function syncAsset(asset: HTMLImageElement) {
-  const useStatic = reduced.matches
-    || root.dataset.motion === 'off'
+  const useStatic = motionPaused
     || root.dataset.lowPower === 'true'
     || document.hidden
     || asset.dataset.visible === 'false'
@@ -107,13 +111,12 @@ function updateScenery(y: number, progress: number) {
   }
 
   if (!cycleSky) return;
-  const paused = reduced.matches || root.dataset.motion === 'off';
   // Case studies cross dawn halfway down the article. The longer scenes align dawn with the artwork.
   let middle = 0.5;
   if (still && sceneBounds) {
     const height = sceneBounds.bottom - sceneBounds.top;
     middle = (sceneBounds.top + height / 2 - viewport / 2) / maxScroll;
-    const position = paused ? 1 : clamp((y + viewport * 0.45 - sceneBounds.top) / Math.max(1, height - viewport * 0.55));
+    const position = motionPaused ? 1 : clamp((y + viewport * 0.45 - sceneBounds.top) / Math.max(1, height - viewport * 0.55));
     const sceneSteps = steps * 2;
     const positionText = String(Math.round(position * sceneSteps) / sceneSteps);
     if (still.style.getPropertyValue('--still-progress') !== positionText) {
@@ -127,8 +130,8 @@ function updateScenery(y: number, progress: number) {
     }
   }
 
-  const sunrise = paused ? Number(document.body.dataset.ground === 'sunrise') : clamp(1 - Math.abs(progress - middle) / 0.34);
-  const morning = paused ? Number(document.body.dataset.ground === 'morning') : clamp((progress - middle) / 0.22);
+  const sunrise = motionPaused ? Number(document.body.dataset.ground === 'sunrise') : clamp(1 - Math.abs(progress - middle) / 0.34);
+  const morning = motionPaused ? Number(document.body.dataset.ground === 'morning') : clamp((progress - middle) / 0.22);
   setOpacity(sunriseLayer, sunrise * (1 - morning), steps);
   setOpacity(morningLayer, morning, steps);
   document.body.toggleAttribute('data-daylight', morning >= 0.5);
@@ -163,7 +166,7 @@ function updateSection(y: number) {
 
 // Sample animation frames during a scroll gesture, including the frames between wheel events.
 function sampleScrolling(now: number) {
-  if (now > sampleUntil || root.dataset.lowPower === 'true' || reduced.matches || root.dataset.motion === 'off') {
+  if (now > sampleUntil || root.dataset.lowPower === 'true' || motionPaused) {
     previousFrame = 0;
     slowFrames = 0;
     return;
@@ -211,6 +214,35 @@ function invalidateLayout() {
   requestPaint();
 }
 
+if (taskbar) {
+  const measureTaskbar = () => {
+    // The border box already includes safe-area padding and any wrapped labels.
+    root.style.setProperty('--taskbar-occupied', `${taskbar.getBoundingClientRect().height}px`);
+  };
+  measureTaskbar();
+  if ('ResizeObserver' in window) new ResizeObserver(measureTaskbar).observe(taskbar);
+  else addEventListener('resize', measureTaskbar, { passive: true });
+
+  document.addEventListener('focusin', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || target.closest('[data-taskbar], dialog, .skip-link')) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== target) return;
+      const gap = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + (window.visualViewport?.height ?? window.innerHeight);
+      const top = viewportTop + gap;
+      const bottom = Math.min(taskbar.getBoundingClientRect().top, viewportBottom) - gap;
+      const rect = target.getBoundingClientRect();
+      // Align the start of large landmarks. Ordinary controls must clear both edges.
+      const delta = rect.top < top || rect.height > bottom - top
+        ? rect.top - top
+        : Math.max(0, rect.bottom - bottom);
+      if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: 'instant' });
+    });
+  });
+}
+
 addEventListener('scroll', () => {
   sampleUntil = performance.now() + 160;
   requestPaint();
@@ -238,23 +270,29 @@ document.addEventListener('visibilitychange', () => {
   updateMotionEffects();
 });
 window.addEventListener('firstlight:motion', updateMotionEffects);
-reduced.addEventListener('change', updateMotionEffects);
 
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-rollup]')) {
   const win = button.closest<HTMLElement>('[data-window]');
   const bar = win?.querySelector<HTMLElement>('[data-window-bar]');
-  if (!win || !bar) continue;
+  const body = document.getElementById(button.getAttribute('aria-controls') || '');
+  if (!bar || !body) continue;
+  const title = bar.textContent?.trim() || 'window';
   const roll = () => {
-    const rolled = win.dataset.rolled !== 'true';
-    win.dataset.rolled = String(rolled);
-    button.setAttribute('aria-expanded', String(!rolled));
-    button.setAttribute('aria-label', `${rolled ? 'Roll down' : 'Roll up'} ${bar.textContent?.trim() || 'window'}`);
-    setTimeout(invalidateLayout, 230);
+    const closing = !body.hidden;
+    if (closing && body.contains(document.activeElement)) button.focus({ preventScroll: true });
+    body.hidden = closing;
+    button.setAttribute('aria-expanded', String(!closing));
+    button.setAttribute('aria-label', `${closing ? 'Roll down' : 'Roll up'} ${title}`);
+    invalidateLayout();
   };
   button.addEventListener('click', roll);
   bar.addEventListener('dblclick', (event) => {
-    if (!(event.target as HTMLElement).closest('button')) roll();
+    if (!(event.target as HTMLElement).closest('button')) {
+      button.focus({ preventScroll: true });
+      roll();
+    }
   });
+  button.hidden = false;
 }
 
 const notice = document.querySelector<HTMLElement>('[data-notice]');
@@ -293,34 +331,47 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-print]'
   });
 }
 
-document.querySelector<HTMLButtonElement>('[data-open-command]')?.addEventListener('click', () => {
-  window.dispatchEvent(new Event('firstlight:open-command'));
-});
-
 const commandDialog = document.querySelector<HTMLDialogElement>('[data-command-dialog]');
 const commandInput = document.querySelector<HTMLInputElement>('[data-command-input]');
-if (commandDialog && commandInput) {
+const commandResults = document.getElementById('command-results');
+const commandStatus = commandDialog?.querySelector<HTMLElement>('[data-command-status]');
+if (commandDialog && commandInput && commandResults && commandStatus) {
   const options = [...commandDialog.querySelectorAll<HTMLButtonElement>('[data-command-option]')];
-  const empty = commandDialog.querySelector<HTMLElement>('[data-command-empty]');
+  const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
   let shown = options;
   let active = 0;
 
-  const select = (index: number) => {
+  const select = (index: number, reveal = false) => {
     active = index;
-    for (const option of options) option.setAttribute('aria-selected', String(option === shown[active]));
-    if (shown[active]) commandInput.setAttribute('aria-activedescendant', shown[active].id);
-    else commandInput.removeAttribute('aria-activedescendant');
+    const next = shown[index];
+    for (const option of options) option.setAttribute('aria-selected', String(option === next));
+    if (!next) {
+      commandInput.removeAttribute('aria-activedescendant');
+      return;
+    }
+    commandInput.setAttribute('aria-activedescendant', next.id);
+    if (reveal) {
+      const top = commandResults.getBoundingClientRect().top + commandResults.clientTop;
+      const bottom = top + commandResults.clientHeight;
+      const rect = next.getBoundingClientRect();
+      if (rect.top < top || rect.height > commandResults.clientHeight) commandResults.scrollTop += rect.top - top;
+      else if (rect.bottom > bottom) commandResults.scrollTop += rect.bottom - bottom;
+    }
   };
   const filter = () => {
-    const query = commandInput.value.toLowerCase();
+    const query = normalize(commandInput.value);
     shown = options.filter((option) => {
-      const matches = option.dataset.search?.includes(query) ?? false;
+      const matches = normalize(option.dataset.search || '').includes(query);
       const row = option.closest('li');
       if (row) row.hidden = !matches;
       return matches;
     });
-    if (empty) empty.hidden = shown.length > 0;
+    commandResults.hidden = shown.length === 0;
+    commandInput.setAttribute('aria-expanded', String(shown.length > 0));
+    commandResults.scrollTop = 0;
     select(0);
+    const message = shown.length ? '' : 'Nothing here by that name. Try “work” or “writing”.';
+    if (commandStatus.textContent !== message) commandStatus.textContent = message;
   };
   const choose = (option = shown[active]) => {
     const href = option?.dataset.href;
@@ -339,34 +390,42 @@ if (commandDialog && commandInput) {
       location.href = href;
     }
   };
-  const open = () => {
+  const open = (opener?: HTMLElement) => {
+    if (commandDialog.open) return;
+    // Native dialog dismissal restores whatever was focused at showModal().
+    opener?.focus({ preventScroll: true });
     commandInput.value = '';
+    commandDialog.showModal();
     filter();
-    if (!commandDialog.open) commandDialog.showModal();
-    requestAnimationFrame(() => commandInput.focus());
+    commandInput.focus({ preventScroll: true });
   };
 
-  window.addEventListener('firstlight:open-command', open);
+  for (const opener of document.querySelectorAll<HTMLButtonElement>('[data-open-command]')) {
+    opener.addEventListener('click', () => open(opener));
+  }
+  window.addEventListener('firstlight:open-command', () => open());
   window.addEventListener('keydown', (event) => {
-    const target = event.target as HTMLElement | null;
-    const typing = target?.matches('input, textarea, select, [contenteditable="true"]');
-    if ((!typing && event.key === '/' && !event.ctrlKey && !event.metaKey) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       open();
     }
   });
   commandInput.addEventListener('input', filter);
   commandInput.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      if (shown.length) select((active + (event.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length);
+      if (shown.length) select((active + (event.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length, true);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       choose();
     }
   });
   for (const option of options) {
-    option.addEventListener('mouseenter', () => select(shown.indexOf(option)));
+    option.addEventListener('pointermove', (event) => {
+      const index = shown.indexOf(option);
+      if (event.pointerType === 'mouse' && index >= 0 && index !== active) select(index);
+    });
     option.addEventListener('click', () => choose(option));
   }
   commandDialog.querySelector<HTMLButtonElement>('[data-command-close]')?.addEventListener('click', () => commandDialog.close());
@@ -386,34 +445,44 @@ window.addEventListener('firstlight:section', (event) => {
   }
 });
 
-const clock = document.querySelector<HTMLElement>('[data-local-time]');
-if (clock) {
-  const updateClock = () => {
-    clock.textContent = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
-  };
-  updateClock();
-  window.setInterval(updateClock, 20_000);
-}
-
+const clock = document.querySelector<HTMLTimeElement>('[data-local-time]');
+const clockFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+let clockTimer: number | undefined;
+const updateClock = () => {
+  if (!clock) return;
+  const now = new Date();
+  clock.dateTime = now.toISOString();
+  clock.textContent = clockFormat.format(now);
+};
 const motionToggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
 const motionIcon = motionToggle?.querySelector<HTMLImageElement>('img');
 const motionLabel = motionToggle?.querySelector<HTMLElement>('[data-motion-label]');
-let motionPaused = reduced.matches || localStorage.getItem('first-light-motion') === 'off';
 const updateMotion = () => {
   root.dataset.motion = motionPaused ? 'off' : 'on';
-  motionToggle?.setAttribute('aria-pressed', String(motionPaused));
-  if (motionToggle) motionToggle.title = motionPaused ? 'Resume motion' : 'Pause motion';
+  const label = motionPaused ? 'Resume motion and clock' : 'Pause motion and clock';
+  if (motionToggle) motionToggle.title = label;
   if (motionIcon) motionIcon.src = `/assets/ui/icons-24/${motionPaused ? 'play' : 'pause'}.svg`;
-  if (motionLabel) motionLabel.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
+  if (motionLabel) motionLabel.textContent = label;
+  window.clearInterval(clockTimer);
+  if (clock) {
+    if (!motionPaused || !clock.textContent) updateClock();
+    clock.title = motionPaused ? 'Clock paused' : 'Local time';
+    if (!motionPaused) clockTimer = window.setInterval(updateClock, 20_000);
+  }
   window.dispatchEvent(new Event('firstlight:motion'));
 };
 motionToggle?.addEventListener('click', () => {
   motionPaused = !motionPaused;
-  localStorage.setItem('first-light-motion', motionPaused ? 'off' : 'on');
+  savedMotion = motionPaused ? 'off' : 'on';
+  try { localStorage.setItem('first-light-motion', savedMotion); } catch { /* The setting still applies on this page. */ }
   updateMotion();
   window.dispatchEvent(new CustomEvent('firstlight:notice', {
-    detail: motionPaused ? 'Motion paused. The grass will hold still.' : 'Motion resumed.'
+    detail: motionPaused ? 'Motion and clock paused.' : 'Motion and clock resumed.'
   }));
+});
+reduced.addEventListener('change', () => {
+  motionPaused = shouldPauseMotion();
+  updateMotion();
 });
 updateMotion();
 

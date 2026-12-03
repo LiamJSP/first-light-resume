@@ -23,7 +23,7 @@ const indexEntries = entries.map((entry) => ({
       <p>Short notes about recent software projects and web design work.</p>
     </header>
     <div class="col-10 offset-1" style="margin-block: 2rem 6rem">
-      <Window title="Writing index" icon="writing">
+      <Window id="writing-index" title="Writing index" icon="writing">
         <WritingIndex client:load entries={indexEntries} />
         <span slot="status" class="grow">{entries.length} notes</span>
         <span slot="status"><a href="/rss.xml">RSS</a></span>

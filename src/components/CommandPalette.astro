@@ -24,9 +24,11 @@ const { items } = Astro.props;
           role="combobox"
           aria-controls="command-results"
           aria-expanded="true"
+          aria-autocomplete="list"
           aria-activedescendant="command-option-0"
           autocomplete="off"
           spellcheck="false"
+          autofocus
         />
       </div>
       <ul id="command-results" class={styles.results} role="listbox" aria-label="Results">
@@ -40,14 +42,14 @@ const { items } = Astro.props;
             data-command-option
             data-href={item.href}
             data-download={item.download}
-            data-search={`${item.label} ${item.kind}`.toLowerCase()}
+            data-search={`${item.label} ${item.kind}`}
           >
             <img src={`/assets/ui/icons-24/${item.icon}.svg`} alt="" width="22" height="22" />
             <span>{item.label}</span><small>{item.kind}</small>
           </button>
         </li>)}
-        <li class={styles.none} role="presentation" data-command-empty hidden>Nothing here by that name. Try “work” or “writing”.</li>
       </ul>
+      <div class={styles.status} data-command-status role="status" aria-live="polite" aria-atomic="true"></div>
     </div>
     <footer><span>↑ ↓ move</span><span>Enter open</span><span>Esc close</span></footer>
   </div>

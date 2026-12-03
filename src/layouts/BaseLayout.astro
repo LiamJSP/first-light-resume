@@ -149,7 +149,7 @@ const structured = {
     </div>
     <slot />
     <footer class="colophon">
-      <p>Last tended {new Intl.DateTimeFormat('en-CA', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${site.updated}T12:00:00Z`))}.<br />Built with Astro, Svelte islands, hand-drawn SVG, and no trackers.</p>
+      <p><a href="/about/" aria-current={isProfile ? 'page' : undefined}>About {site.name}</a><br />Last tended {new Intl.DateTimeFormat('en-CA', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${site.updated}T12:00:00Z`))}.<br />Built with Astro, Svelte islands, hand-drawn SVG, and no trackers.</p>
     </footer>
     <div class="taskbar-shell">
       <Taskbar homePage={isHome} section={section} />

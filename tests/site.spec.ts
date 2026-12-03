@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('home exposes recruiter essentials and keyboard navigation', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-15T12:00:05Z') });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Liam Sherman Parris' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Résumé/ }).first()).toBeVisible();
@@ -11,9 +12,82 @@ test('home exposes recruiter essentials and keyboard navigation', async ({ page 
   await page.getByRole('dialog').getByRole('combobox').fill('writing');
   await expect(page.getByRole('option', { name: /Writing Page/ })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Pause motion' }).click();
+  await page.getByRole('button', { name: 'Pause motion and clock' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
-  await expect(page.getByRole('button', { name: 'Resume motion' })).toHaveAttribute('aria-pressed', 'true');
+  const clock = page.locator('[data-local-time]');
+  const pausedTime = (await clock.textContent()) ?? '';
+  expect(pausedTime).not.toBe('');
+  await page.clock.fastForward(70_000);
+  await expect(clock).toHaveText(pausedTime);
+  await page.getByRole('button', { name: 'Resume motion and clock' }).click();
+  await expect(clock).not.toHaveText(pausedTime);
+});
+
+test('collapsed windows leave the tab order in both directions', async ({ page }) => {
+  await page.goto('/');
+  const welcome = page.locator('#welcome');
+  const toggle = welcome.locator('[data-rollup]');
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(welcome.getByRole('link')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#profile-artwork [data-rollup]')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(toggle).toBeFocused();
+  await toggle.press('Space');
+  await expect(welcome.getByRole('link', { name: 'Read résumé online' })).toBeVisible();
+});
+
+test('keyboard focus clears the fixed taskbar on narrow and short screens', async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 256 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const actions = page.locator('#welcome .button-row');
+    const work = actions.getByRole('link', { name: 'Work', exact: true });
+    for (const [from, key] of [['Download résumé (PDF)', 'Tab'], ['Contact', 'Shift+Tab']]) {
+      await actions.getByRole('link', { name: from, exact: true }).press(key);
+      await expect(work).toBeFocused();
+      await expect.poll(() => work.evaluate((link) => {
+        const rect = link.getBoundingClientRect();
+        const bar = document.querySelector('[data-taskbar]')!.getBoundingClientRect();
+        return rect.top >= 5 && rect.bottom + 5 <= bar.top;
+      })).toBe(true);
+    }
+  }
+});
+
+test('Go to keeps its active result visible and reports an empty search', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto('/');
+  const opener = page.getByRole('button', { name: 'Open Go to menu' });
+  await opener.click();
+  const dialog = page.getByRole('dialog');
+  const input = dialog.getByRole('combobox');
+  const selected = dialog.getByRole('option', { selected: true });
+  for (const [key, label] of [['ArrowUp', 'RSS feed'], ['ArrowDown', 'Home']]) {
+    await input.press(key);
+    await expect(input).toBeFocused();
+    await expect(selected).toContainText(label);
+    await expect.poll(() => selected.evaluate((row) => {
+      const list = row.closest('[role="listbox"]')!;
+      const top = list.getBoundingClientRect().top + list.clientTop;
+      const rect = row.getBoundingClientRect();
+      return rect.top >= top - 1 && rect.bottom <= top + list.clientHeight + 1;
+    })).toBe(true);
+  }
+  await input.fill('about');
+  await expect(selected).toContainText('About');
+  await input.fill('zzzx');
+  await expect(dialog.getByRole('status')).toContainText('Nothing here by that name');
+  await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
+  for (const spelling of ['resume', 'résumé']) {
+    await input.fill(spelling);
+    await expect(dialog.getByRole('option')).toHaveCount(2);
+  }
+  await input.press('Escape');
+  await expect(opener).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(dialog).toHaveCount(0);
 });
 
 test('wcag navigation names, focus transfer, headings, and image sizing are preserved', async ({ page }) => {

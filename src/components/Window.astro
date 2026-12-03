@@ -8,7 +8,7 @@ interface Props {
   as?: 'article' | 'section' | 'figure' | 'aside';
   status?: string;
   class?: string;
-  id?: string;
+  id: string;
   rollable?: boolean;
   active?: boolean;
   contentClass?: string;
@@ -27,6 +27,7 @@ const {
   contentClass,
   titleTag: TitleTag = 'h2'
 } = Astro.props;
+const bodyId = `${id}-body`;
 ---
 
 <Tag
@@ -44,6 +45,8 @@ const {
         class={styles.roll}
         type="button"
         data-rollup
+        hidden
+        aria-controls={bodyId}
         aria-expanded="true"
         aria-label={`Roll up ${title}`}
       >
@@ -51,7 +54,7 @@ const {
       </button>
     )}
   </header>
-  <div class={styles.wrap} data-window-wrap>
+  <div id={bodyId} data-window-wrap>
     <div class:list={[styles.body, contentClass]}>
       <slot />
     </div>

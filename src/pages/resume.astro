@@ -23,7 +23,7 @@ const projects = (await getCollection('projects', ({ data }) => data.featured))
     </header>
 
     <div class="col-8">
-      <Window title="Experience" icon="resume">
+      <Window id="experience" title="Experience" icon="resume">
         <ol class="timeline">
           {experience.map((item) => (
             <li>
@@ -40,7 +40,7 @@ const projects = (await getCollection('projects', ({ data }) => data.featured))
     </div>
 
     <div class="col-4">
-      <Window title="Skills" icon="wrench">
+      <Window id="skills" title="Skills" icon="wrench">
         <dl class="skill-list">
           {Object.entries(toolbox).map(([group, entries]) => (
             <div><dt>{group}</dt><dd>{entries.map(([name]) => name).join(' · ')}</dd></div>
@@ -50,7 +50,7 @@ const projects = (await getCollection('projects', ({ data }) => data.featured))
     </div>
 
     <div class="col-7">
-      <Window title="Selected projects" icon="work">
+      <Window id="selected-projects" title="Selected projects" icon="work">
         <ul class="project-list">
           {projects.map((entry) => (
             <li><a class="text-link" href={`/work/${entry.id}/`}>{entry.data.title}</a><p>{entry.data.summary}</p></li>
@@ -60,7 +60,7 @@ const projects = (await getCollection('projects', ({ data }) => data.featured))
     </div>
 
     <div class="col-5">
-      <Window title="Education" icon="resume">
+      <Window id="education" title="Education" icon="resume">
         <h3>Sheridan College</h3>
         <p>Studied Software Development and Network Engineering, 2015–2018. Left the program before graduation for a work opportunity.</p>
       </Window>
@@ -94,7 +94,7 @@ const projects = (await getCollection('projects', ({ data }) => data.featured))
     }
     .resume-page :global([data-window-bar]::before),
     .resume-page :global([data-window-bar] img) { display: none; }
-    .resume-page :global([data-window-bar] h2) { font-size: 1.2rem; }
+    .resume-page :global([data-window-bar] h2) { padding: 0; color: black; background: white; font-size: 1.2rem; }
     .resume-page :global([data-window-wrap]) { overflow: visible; }
     .resume-page :global([data-window-wrap] > div) { background: white; }
     .timeline > li, .project-list li, .skill-list div { break-inside: avoid; }

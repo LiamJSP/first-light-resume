@@ -22,7 +22,7 @@ const { Content } = await render(project);
         <p>{project.data.summary}</p>
       </header>
       <div class="col-12" style="margin-block: 2rem 3rem">
-        <Window title="Project brief" icon="layout">
+        <Window id="project-brief" title="Project brief" icon="layout">
           <dl class="summary-grid">
             <div><dt>Problem</dt><dd>{project.data.problem}</dd></div>
             <div><dt>Role</dt><dd>{project.data.role}{project.data.roleFocus && ` · ${project.data.roleFocus}`}</dd></div>
@@ -38,7 +38,7 @@ const { Content } = await render(project);
       </div>
     </div>
     <section class="desk" data-task="work">
-      <Window title="Project notes" icon="writing" class="col-10 offset-1">
+      <Window id="project-notes" title="Project notes" icon="writing" class="col-10 offset-1">
         <div class="prose"><Content /></div>
         <span slot="status"><a href="/#work">Back to work</a></span>
       </Window>
@@ -55,6 +55,7 @@ const { Content } = await render(project);
 <style>
   .work-outro {
     position: relative;
+    z-index: 1;
     isolation: isolate;
     padding: clamp(2rem, 5vw, 4.25rem) var(--gutter);
     color: var(--glow);
@@ -75,6 +76,7 @@ const { Content } = await render(project);
   }
 
   .work-outro__copy { max-inline-size: var(--content-max); margin-inline: auto; }
+  .work-outro a:focus-visible { outline-color: var(--glow); }
   .work-outro h2 { margin: 0; font: 400 clamp(2rem, 4vw, 3.4rem)/1.08 var(--serif-font); }
   .work-outro p { max-inline-size: 47ch; margin: 0.8rem 0 0; }
   .work-outro a { color: var(--first-light); text-underline-offset: 0.18em; }
