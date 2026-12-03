@@ -3,10 +3,14 @@ import path from 'node:path';
 import { parse } from 'yaml';
 
 const required = [
+  '.gitattributes',
   'astro.config.mjs',
+  'scripts/install-browsers.mjs',
+  'src/components/Location.astro',
   'src/data/site.ts',
   'src/content.config.ts',
   'infra/cloudformation/site.yaml',
+  'infra/scripts/aws-cli.sh',
   'public/assets/background/scene-sunrise.svg',
   'public/assets/background/vignette-lagoon.svg',
   'public/assets/foreground/grass-border.svg',
