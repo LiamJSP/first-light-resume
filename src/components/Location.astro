@@ -30,7 +30,6 @@ const Caption = bluenose ? 'figcaption' : 'div';
       <Caption class="location-copy">
         <h2 id="location-heading">Welcome to my home!</h2>
         <p>I live in the South Shore of the Canadian province of Nova Scotia. We're a very maritime province, lots of boating, fishing, and history!{bluenose && " Pictured is the beautiful Bluenose II, our province's crown jewel schooner."}</p>
-        {bluenose && <a class="text-link" href={bluenose.src}>View full-size photo</a>}
       </Caption>
     </Card>
   </Window>
@@ -60,7 +59,6 @@ const Caption = bluenose ? 'figcaption' : 'div';
     text-wrap: balance;
   }
   p { margin-block: 1rem; }
-  a { color: var(--lagoon-deep); }
 
   @media (min-width: 56rem) {
     .with-photo { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }

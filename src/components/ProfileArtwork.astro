@@ -16,6 +16,7 @@ const lagoon = '/assets/background/vignette-lagoon.svg';
 const hasComic = statSync('public/resumecomic.png', { throwIfNoEntry: false })?.isFile();
 const comicUrl = hasComic ? site.resumeComicUrl.trim() : '';
 const Frame = hasComic ? 'a' : 'div';
+const credit = 'CREDIT: FieldExplores - You need this comic in your life!';
 ---
 
 <Window id="profile-artwork" title={hasComic ? 'Gator Days' : 'lagoon.svg'} icon="sun" as="figure" class={className} contentClass="picture-body">
@@ -49,6 +50,6 @@ const Frame = hasComic ? 'a' : 'div';
     </details>
   )}
   <span slot="status" class="grow">
-    {hasComic ? (comicUrl ? <a href={comicUrl}>CREDIT: @FieldExplores</a> : 'CREDIT: @FieldExplores') : lagoonCaption}
+    {hasComic ? (comicUrl ? <a href={comicUrl}>{credit}</a> : credit) : lagoonCaption}
   </span>
 </Window>
